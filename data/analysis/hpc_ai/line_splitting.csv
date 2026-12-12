@@ -1,0 +1,3 @@
+lanes,distinct_lines_after,direct_min_dBm,split_direct_min_dBm,split_pair_min_dBm,effective_min_dBm,margin_gain_dB,direct_pump_mW_node,split_pump_mW_node,direct_laser_DC_W_node,split_laser_DC_W_node,laser_saving_pct,evidence
+30,24,2.54915767,6.02671910,5.53765170,5.53765170,2.98849403,164.77921285,82.80432487,0.47079775,0.23658379,49.74831871,analytical
+32,26,-0.70810802,4.83081600,5.53765170,4.83081600,5.53892402,348.84218084,97.43984645,0.99669195,0.27839956,72.06764210,analytical
