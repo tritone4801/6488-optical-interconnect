@@ -79,11 +79,14 @@ OCS_X, OCS_W, OCS_MEAN = load_ocs()
 
 
 def draw_ocs(rng, n, spread=1.0):
-    """n OCS losses from the Urata histogram; spread scales the deviation from the mean."""
+    """n OCS losses from the Urata histogram; spread scales the deviation above the lowest measured loss.
+    v2: anchored at the best fiber, so a wider spread only adds loss (v1 scaled around the mean, which also
+    made some fibers better than any measured one and let the steered laser fall as the spread grew)."""
     out = []
+    lo = min(OCS_X)
     for x in rng.choices(OCS_X, weights=OCS_W, k=n):
         x += rng.uniform(-0.025, 0.025)                      # spread within the ~0.05 dB bin
-        out.append(OCS_MEAN + spread * (x - OCS_MEAN))
+        out.append(max(lo, lo + spread * (x - lo)))
     return out
 
 

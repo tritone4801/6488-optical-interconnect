@@ -303,7 +303,7 @@ def parts(d):
     ring = ps.P_COMB_HEATER + ps.P_RING * 2 * 32
     return {"router": ps.P_ROUTER, "link": node - ps.P_ROUTER - las - ring - ocs, "laser": las, "ring": ring, "ocs": ocs}
 comps = [("router", "Router (10 W)", "#666666"), ("link", "SerDes (E) / optical Tx+Rx", COL["E"]),
-         ("laser", "Comb pump laser", COL["O-A"]), ("ring", "Rings + comb heater", COL["O-B"]), ("ocs", "OCS ports (24 x 0.79 W)", COL["O0"])]
+         ("laser", "Comb pump laser", COL["O-A"]), ("ring", "Rings + comb heater", COL["O-B"]), ("ocs", f"OCS ports ({rs.F_FIBERS} x 0.79 W)", COL["O0"])]
 figs["node"] = stacked_h([(d, parts(d)) for d in ("E", "O-A", "O-B", "P1", "P2", "O0")], comps, "Power per node (W)", h=330)
 
 # Fig 5: energy per iteration
@@ -408,7 +408,7 @@ _d5ob = dict(sweep("D5_slowdown_tolerance", "halo_cubic", "O-B"))[0.05]
 _d5p1 = dict(sweep("D5_slowdown_tolerance", "halo_cubic", "P1"))[0.05]
 st_groups = [f"{x:.2f} dB spread" + (" (Urata)" if x < 0.2 else "") for x in _spreads] + ["5% slowdown, mixed rates"]
 st_vals = [[_d3["O-B"][x], _d3["P1"][x]] for x in _spreads] + [[_d5ob, _d5p1]]
-figs["steer"] = grouped_bars(st_groups, ["nost", "st"], st_vals, "Laser power (W per node)", dec=2, h=310, ymax=1.4,
+figs["steer"] = grouped_bars(st_groups, ["nost", "st"], st_vals, "Laser power (W per node)", dec=2, h=310, ymax=None,
                              legend_items=[("O-B: same OCS and bandwidth, no steering", COL["nost"], "box"),
                                            ("P1: same OCS and bandwidth, with steering", COL["st"], "box")])
 st_sav = [100 * (1 - b / a) for a, b in st_vals]
@@ -554,6 +554,55 @@ pump_rows = [[f"{lp:g} dB", f'{float(BP[("all-to-all", lp)]["pump_vs_measured_dB
 TUNE = list(csv.DictReader(open(os.path.join(RES, "bp_tuning.csv"))))
 T_NEAR, T_ANY = float(TUNE[0]["W_per_node"]), float(TUNE[1]["W_per_node"])
 
+# ---------------- network diagrams ----------------
+RING_C, EXP_C = "#1757ac", "#d6336c"
+def ring_panel(n, express, x0, y0, r, title, note):
+    """One ring of n nodes on a circle; ring links blue, express links (to the opposite node) pink dashed."""
+    o = [f'<text x="{x0}" y="{y0 - r - 30}" text-anchor="middle" class="gl">{title}</text>']
+    pts = [(x0 + r * math.sin(2 * math.pi * i / n), y0 - r * math.cos(2 * math.pi * i / n)) for i in range(n)]
+    for i in range(n):
+        (xa, ya), (xb, yb) = pts[i], pts[(i + 1) % n]
+        o.append(f'<line x1="{xa:.1f}" y1="{ya:.1f}" x2="{xb:.1f}" y2="{yb:.1f}" stroke="{RING_C}" stroke-width="3"/>')
+    if express:
+        for i in range(n // 2):
+            (xa, ya), (xb, yb) = pts[i], pts[i + n // 2]
+            o.append(f'<line x1="{xa:.1f}" y1="{ya:.1f}" x2="{xb:.1f}" y2="{yb:.1f}" stroke="{EXP_C}" stroke-width="2.5" stroke-dasharray="7 4"/>')
+    for i, (x, y) in enumerate(pts):
+        o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="13" fill="#fff" stroke="{INK}" stroke-width="1.5"/>'
+                 f'<text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle" class="tk" style="fill:{INK}">{i}</text>')
+    for k, line in enumerate(note):
+        o.append(f'<text x="{x0}" y="{y0 + r + 34 + 14 * k}" text-anchor="middle" class="tk">{line}</text>')
+    return "".join(o)
+
+def torus_2d(x0, y0, step, k=4):
+    """4x4 slice of the torus with wrap-around links (curved)."""
+    o = ['<text x="%d" y="%d" text-anchor="middle" class="gl">4&#215;4 slice of the 4&#215;4&#215;4 torus</text>' % (x0 + 1.5 * step, y0 - 34)]
+    for i in range(k):
+        for j in range(k):
+            x, y = x0 + j * step, y0 + i * step
+            if j < k - 1: o.append(f'<line x1="{x}" y1="{y}" x2="{x + step}" y2="{y}" stroke="{RING_C}" stroke-width="2.5"/>')
+            if i < k - 1: o.append(f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y + step}" stroke="{RING_C}" stroke-width="2.5"/>')
+    for i in range(k):   # wrap-around links: dashed stubs leaving the edge nodes (they connect to the opposite edge)
+        y = y0 + i * step; xl, xr = x0, x0 + (k - 1) * step
+        o.append(f'<line x1="{xl}" y1="{y}" x2="{xl - 26}" y2="{y}" stroke="{RING_C}" stroke-width="2" stroke-dasharray="4 3"/>'
+                 f'<line x1="{xr}" y1="{y}" x2="{xr + 26}" y2="{y}" stroke="{RING_C}" stroke-width="2" stroke-dasharray="4 3"/>')
+        x = x0 + i * step; yt, yb = y0, y0 + (k - 1) * step
+        o.append(f'<line x1="{x}" y1="{yt}" x2="{x}" y2="{yt - 26}" stroke="{RING_C}" stroke-width="2" stroke-dasharray="4 3"/>'
+                 f'<line x1="{x}" y1="{yb}" x2="{x}" y2="{yb + 26}" stroke="{RING_C}" stroke-width="2" stroke-dasharray="4 3"/>')
+    for i in range(k):
+        for j in range(k):
+            o.append(f'<circle cx="{x0 + j * step}" cy="{y0 + i * step}" r="9" fill="#fff" stroke="{INK}" stroke-width="1.5"/>')
+    o.append(f'<text x="{x0 + 1.5 * step}" y="{y0 + (k - 1) * step + 44}" text-anchor="middle" class="tk">dashed: wrap-around links back to the other side</text>')
+    return "".join(o)
+
+figs["net_torus"] = (svg_open(720, 270) + torus_2d(90, 62, 50) +
+    ring_panel(4, False, 520, 130, 62, "One ring (one dimension)", ["each node: 2 links per dimension, 6 in total", "all links 1 hop: path losses nearly equal"]) + "</svg>")
+legend_net = (f'<line x1="150" y1="18" x2="180" y2="18" stroke="{RING_C}" stroke-width="3"/><text x="186" y="22" class="lg">torus (ring) link: 1 hop</text>'
+              f'<line x1="380" y1="18" x2="410" y2="18" stroke="{EXP_C}" stroke-width="2.5" stroke-dasharray="7 4"/><text x="416" y="22" class="lg">express lightpath to the opposite node</text>')
+figs["net_bypass"] = (svg_open(720, 300) + legend_net +
+    ring_panel(4, True, 190, 150, 62, "Ring of 4 + express links", ["express path passes 1 node: +1 &#215; L_pass", "(4&#215;4&#215;4 torus, Fig. 15)"]) +
+    ring_panel(8, True, 530, 150, 74, "Ring of 8 + express links", ["express path passes 3 nodes: +3 &#215; L_pass", "(8&#215;8&#215;8 torus, Fig. 16)"]) + "</svg>")
+
 # ---------------- tables ----------------
 usage_rows = []
 _u = list(csv.DictReader(open(os.path.join(RES, "rs_line_usage.csv"))))
@@ -665,6 +714,7 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
  [f'<span class="swatch" style="background:{COL["P2"]}"></span><b>P2</b> steering, no OCS', "fixed fibers; bandwidth moved by moving lines", "steering: tunable rings put any line on any direction; rate per line chosen", "no"],
  [f'<span class="swatch" style="background:{COL["O0"]}"></span><b>O0</b> fixed optical torus', "fixed, uniform", "no steering: all 32 lines at 32 Gb/s", "no"],
 ])}
+<figure>{figs["net_torus"]}<figcaption><b>Network.</b> A 4&times;4&times;4 torus: 64 nodes, each linked to its two neighbours in x, y and z (6 links), with the ends of every row joined back to the start. Every link is one short hop, so all paths lose about the same amount of light. Each node's 1.024 Tb/s is split over these 6 links; the designs differ in how that split can change.</figcaption></figure>
 <p><b>Workloads</b> (Ember motifs, one rank per node, communication only): Halo3D cubic (64&sup3; per rank), Halo3D elongated in X (32&times;128&times;128) and in Z (128&times;128&times;32), each 4 iterations; FFT3D 128&sup3; with 8&times;8 pencils, 2 iterations.</p>
 <p><b>Comb:</b> the 32 strongest lines of the 300 GHz state of Cullen [3] Fig. 1b, rates 32/16/8 Gb/s per line (1.024 Tb/s per node). Other comb cases (200 GHz, using every line) are in Appendix A and B.</p>
 
@@ -686,7 +736,7 @@ L_path = OCS insertion loss, drawn per fiber from Urata Fig. 9a (mean 0.88 dB, s
 <p>For each design and bandwidth setting the model finds the smallest g that delivers every direction's bandwidth (binary search), then averages over 100 random draws of the OCS losses (Monte Carlo). Steering is modelled as: sort lines by power and links by requirement, give the strongest line to the hardest link, and choose each line's rate.</p>
 <h3>2.4 Node power</h3>
 <div class="eq">E:        P_node = P_router + 5.3 pJ/b &middot; (node bits/s)
-optical:  P_node = P_router + 140.4 fJ/b &middot; (bits/s) + P_laser + 0.1 W heater + 0.6 mW &middot; (rings)  [+ 24 &times; 0.79 W OCS]</div>
+optical:  P_node = P_router + {ps.E_OPT_LINK_PJ:g} pJ/b &middot; (bits/s) + P_laser + 0.1 W heater + 0.6 mW &middot; (rings)  [+ {rs.F_FIBERS} &times; 0.79 W OCS]</div>
 <p>P_router = 10 W in every design. The OCS term (Palomar: 108 W / 136 ports) applies to O-A, O-B and P1. Energy per iteration = 64 nodes &times; P_node &times; run time / iterations.</p>
 
 <h2 class="pb">3. What steering does, isolated</h2>
@@ -703,21 +753,21 @@ optical:  P_node = P_router + 140.4 fJ/b &middot; (bits/s) + P_laser + 0.1 W hea
 <div class="box"><b>Reading this correctly.</b> P2's node power ({N_P2:.1f} W) is far below the OCS designs ({N_P1:.1f} W) because it has no OCS, not because steering saves laser power: P2 and O0 have identical lasers. What steering contributes is the ability to reconfigure bandwidth <i>without</i> an OCS. Without steering, getting the speed-up would require an OCS and its {OCS_W:.1f} W per node.</div>
 
 <h2>4. Speed: when does moving bandwidth help?</h2>
-<figure>{figs["speed"]}<figcaption><b>Figure 2.</b> Run-time reduction relative to the uniform electrical torus (E); O0 is identical to E (0%). O-A re-splits 24 fibers with the OCS. O-B and P1 also use the OCS but choose their bandwidth from the grid within the 2% rule; P2 reaches the same bandwidths by moving comb lines between directions instead of fibers. O-B, P1 and P2 choose the same setting on every workload, so their bars are equal. Negative = slightly slower than E but within the 2% limit.</figcaption></figure>
+<figure>{figs["speed"]}<figcaption><b>Figure 2.</b> Run-time reduction relative to the uniform electrical torus (E); O0 is identical to E (0%). O-A re-splits {rs.F_FIBERS} fibers with the OCS (v2), so its bandwidth comes in coarser steps. O-B and P1 also use the OCS but choose their bandwidth from the grid within the 2% rule; P2 reaches the same bandwidths by moving comb lines between directions instead of fibers. O-B, P1 and P2 choose the same setting on every workload, so their bars are equal. Negative = slightly slower than E but within the 2% limit.</figcaption></figure>
 {table(["Workload", "E time (&mu;s)", "O-A setting (Gb/s x/y/z)", "O-A time", "O-B/P1/P2 setting", "O-B/P1/P2 time"],
        [[a, f"{b:.0f}", c, f"{d:.0f}", e, f"{f:.0f}"] for a, b, c, d, e, f in speed_rows])}
 <ul>
 <li>Uneven traffic (elongated halo) is where reconfiguration pays: the best split follows roughly the square root of the per-dimension traffic, because Ember's Halo3D exchanges one dimension after another.</li>
 <li>For cubic halo and FFT the uniform split is already best, so no design can beat E.</li>
-<li>O-B, P1 and P2 reach the same settings as O-A on the elongated halos (256/128/128 and 128/128/256 Gb/s), so all reconfigurable designs gain the same 9.1%.</li>
+<li>O-B, P1 and P2 reach 256/128/128 (and 128/128/256) Gb/s on the elongated halos and gain 9.1%. With only {rs.F_FIBERS} fibers, O-A can split bandwidth only in {rs.NODE_FULL // rs.F_FIBERS:.0f} Gb/s steps (256/171/85), so it gains {100 * (1 - F(MC, 'halo_elongX', 'O-A', 'time_us') / F(MC, 'halo_elongX', 'E', 'time_us')):.1f}%.</li>
 </ul>
 
 <h2>5. Steering and laser power</h2>
 <p>Each comb line must exceed the threshold for the rate it carries on its path. Raising the pump by g dB lifts every line by g dB but costs laser power on all lines, including strong ones that do not need it. The pump is therefore set by the <i>worst-matched</i> pair of line and link. Steering improves that worst pair; it can only help when links differ, either in path loss or in the rate they need.</p>
 <figure>{figs["comb300"]}<figcaption><b>Figure 3.</b> 300 GHz comb at Cullen's measured pump (g = 0), with the power each rate needs (including mean OCS loss; P2 and O0 need 0.88 dB less). {cnt300["hi"]} of {n300} lines already work at 32 Gb/s, {cnt300["mid"]} only at 16 Gb/s, {cnt300["lo"]} only at 8 Gb/s, {cnt300["none"]} are too weak. Dashed outlines mark the 4 lines outside the 32 strongest.</figcaption></figure>
 <figure>{figs["laser_main"]}<figcaption><b>Figure 4.</b> Laser power per node, main case (all workloads). Every line must run at 32 Gb/s here, so steering can only exploit path-loss differences: P1 saves 4% over O-A/O-B. P2's lower value is not steering: it has no OCS loss (0.88 dB less to cover), and the fixed optical torus O0 has the same {O0_laser:.3f} W.</figcaption></figure>
-<figure>{figs["steer"]}<figcaption><b>Figure 5.</b> Laser power with and without steering, same OCS and same bandwidth setting. The first four pairs vary the spread of the OCS insertion loss (elongated-X halo): steering saves {st_sav[0]:.0f}% at Urata's measured 0.14 dB, {st_sav[1]:.0f}% at 0.55 dB, {st_sav[2]:.0f}% at 1.1 dB and {st_sav[3]:.0f}% at 1.5 dB, because without steering the weakest line must be able to cover the worst fiber. The last pair allows 5% slowdown (cubic halo), so the network runs at 960 Gb/s and links need mixed rates; steering puts the weak lines on the slow links and saves {st_sav[4]:.0f}%.</figcaption></figure>
-<div class="box"><b>When does steering pay?</b> Only when links differ. With Urata's measured OCS (very uniform) and every line at full rate, the gain is small (4%). It grows with (1) larger path-loss differences, e.g. different fiber lengths, connectors or a less uniform switch, and (2) rate mixing, which happens when the network has more capacity than the workload needs: extra lines, or a small slowdown allowance. Appendix A shows the rate-mixing case with every comb line in use (&minus;31% to &minus;50% laser).</div>
+<figure>{figs["steer"]}<figcaption><b>Figure 5.</b> Laser power with and without steering, same OCS and same bandwidth setting. The first four pairs vary the spread of the OCS insertion loss (elongated-X halo): steering saves {st_sav[0]:.0f}% at Urata's measured 0.14 dB, {st_sav[1]:.0f}% at 0.55 dB, {st_sav[2]:.0f}% at 1.1 dB and {st_sav[3]:.0f}% at 1.5 dB. Both rise with the spread, because a wider spread adds loss to the fibers (measured up from the best fiber Urata reports). Without steering the pump must rise until the weakest line can cover whatever fiber it lands on; with steering the weakest lines get the best fibers, so the pump rises much less. The last pair allows 5% slowdown (cubic halo), so the network runs at 960 Gb/s and links need mixed rates; steering puts the weak lines on the slow links and saves {st_sav[4]:.0f}%.</figcaption></figure>
+<div class="box"><b>When does steering pay?</b> Only when links differ. With Urata's measured OCS (very uniform) and every line at full rate, the gain is small ({st_sav[0]:.0f}%). It grows with (1) larger path-loss differences, e.g. different fiber lengths, connectors or a less uniform switch, and (2) rate mixing, which happens when the network has more capacity than the workload needs: extra lines, or a small slowdown allowance. Appendix A shows the rate-mixing case with every comb line in use (&minus;31% to &minus;50% laser).</div>
 
 <h2>6. Whole-node power and energy</h2>
 <figure>{figs["node"]}<figcaption><b>Figure 6.</b> Power per node, by component (elongated-X halo; the other workloads are the same to &plusmn;0.01 W). The router and, where present, the OCS dominate; the laser is 3&ndash;9% of an optical node. The difference between P1 and P2 is the OCS, not the laser.</figcaption></figure>
@@ -756,8 +806,9 @@ The table below shows how node power depends on the port count and on the optica
 <figure>{figs["ph_time_fft"]}<figcaption><b>Figure 13.</b> X-heavy halo &harr; FFT. Steering every phase is {ph_gain("net", "halo_elongX+fft3d", "P2"):.1f}% faster than steering once per job and {ph_gain("net", "halo_elongX+fft3d", "E"):.1f}% faster than E. A single setting cannot suit both phases, so with a full NIC the once-per-job optical designs are no faster than E; only steering every phase beats it.</figcaption></figure>
 <div class="box"><b>Result: this is where microsecond steering clearly wins.</b> An OCS needs 10&ndash;20 ms to move fibers, far longer than one phase (~8&ndash;13 ms of SST time, ~0.5&ndash;0.8 ms real), so it cannot follow phase changes. Ring steering can, and gains 1&ndash;6% over the best single setting (any design) at the same laser power and without an OCS. The gain comes from speed, not from lower power.</div>
 
-<h3>8.3 Torus with optical bypass: where steering's power saving is large</h3>
+<h3>8.3 Torus with optical bypass (P2-style steering): where the power saving is large</h3>
 <p><b>Idea.</b> In the plain torus every link is one short hop, so all paths lose about the same and it barely matters which comb line goes where (4&ndash;5% saving). With <b>optical bypass</b>, a comb line can carry data straight past intermediate nodes to a farther destination (an &ldquo;express&rdquo; lightpath) instead of being received and re-sent by every router on the way. Each node passed costs extra loss (ring through-ports, couplers, connectors), so far destinations get lossy paths and near ones get easy paths. The path losses now differ a lot, which is exactly the case steering is built for.</p>
+<figure>{figs["net_bypass"]}<figcaption><b>Torus with optical bypass.</b> Each ring keeps its normal links (blue) and adds an express lightpath to the opposite node (pink). The light passes through the nodes in between without being received, so it saves router hops but picks up extra loss (L_pass) at every node it passes. Far destinations therefore get lossier paths than near ones, which is where steering helps. Line assignment uses tunable rings, as in P2 (no OCS).</figcaption></figure>
 <p><b>Model</b> (power only; every case still delivers 32 lines &times; 32 Gb/s per node, so no new SST runs are needed). Each node's 32 lines are split over lightpaths in proportion to how many destinations the traffic has at each distance, using dimension-order routes on the 4&times;4&times;4 torus:</p>
 <ul>
 <li><b>FFT pencil transpose</b> (4 nodes along one dimension): 2 partners at 1 hop, 1 at 2 hops &rarr; 21 lines at 1 hop, 11 at 2 hops.</li>
