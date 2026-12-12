@@ -2,6 +2,8 @@
 
 [Repository overview](../README.md) · [18 independent simulations](../data/analysis/comb_ga1/runs.csv) · [Ten intervals per simulation](../data/analysis/comb_ga1/phases.csv) · [Optical controls](../data/analysis/comb_ga1/optics.csv) · [Pump sweep](../data/analysis/comb_ga1/energy_grid.csv)
 
+[HPC and AI comparison](HPC_AI_COMPARISON.md) explains how path loss, lane rates and pre-modulation splitting change the pump requirement. It also checks the GA1 result against the HPC report's comb spectrum.
+
 **Keep five lanes per X direction when the pump supports full rate.** Moving 160 terminals within Y and Z shortened the update from 65.646771 to 58.740409 ms relative to uniform wiring at the same modeled power. The 944 Gb/s version tied that result. Giving one X lane per direction to Y/Z helped at 768 and 576 Gb/s. At full rate it cost 2.110068 ms.
 
 [Original networks vs. comb + PS](#comparison-with-the-original-networks) · [Fixed pump results](#performance-at-fixed-pump-power) · [All 18 runs](#all-18-complete-updates) · [Optical controls](#optical-controls)
