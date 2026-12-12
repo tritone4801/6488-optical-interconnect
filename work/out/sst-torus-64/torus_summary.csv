@@ -1,0 +1,11 @@
+workload,link_bw,link_lat,buf_size,sim_time_raw
+halo_cubic_960G,1.25GB/s,20ns,64kB,4.31813 ms
+halo_elongX_960G,1.25GB/s,20ns,64kB,8.36012 ms
+halo_elongZ_960G,1.25GB/s,20ns,64kB,8.33105 ms
+fft3d_960G,1.25GB/s,20ns,64kB,5.37964 ms
+halo_cubic_steered,2.0GB/s,20ns,64kB,3.84484 ms
+halo_elongX_steered,2.0GB/s,20ns,64kB,7.41606 ms
+halo_elongZ_steered,2.0GB/s,20ns,64kB,7.38533 ms
+fft3d_steered,2.0GB/s,20ns,64kB,3.74352 ms
+halo_elongX_lat100ns,2.0GB/s,100ns,64kB,7.46966 ms
+halo_elongX_buf16kB,2.0GB/s,20ns,16kB,7.41606 ms

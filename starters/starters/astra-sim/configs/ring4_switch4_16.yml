@@ -1,0 +1,5 @@
+# Two levels: 4 NPUs per ring (scale-up), 4 rings joined by a switch (scale-out).
+topology: [ Ring, Switch ]
+npus_count: [ 4, 4 ]
+bandwidth: [ 200.0, 50.0 ]  # GB/s
+latency: [ 100.0, 1000.0 ]  # ns

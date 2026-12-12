@@ -1,0 +1,44 @@
+[
+  {
+    "candidate": "B0_even_comb_baseline",
+    "feasible": true,
+    "rx_sens_dBm": -16.0,
+    "total_loss_dB": 17.0,
+    "per_comb_line_mW": 7.554,
+    "pump_optical_mW_per_node": 92.12,
+    "pump_dc_W_per_node": 0.263,
+    "network_power_W": 981.35,
+    "T_ready_ms": 65.647,
+    "throughput_tok_s": 499156.3,
+    "total_energy_J": 64.422,
+    "energy_mJ_per_tok": 1.966
+  },
+  {
+    "candidate": "S0_static_power_steered",
+    "feasible": true,
+    "rx_sens_dBm": -16.0,
+    "total_loss_dB": 17.5,
+    "per_comb_line_mW": 8.475,
+    "pump_optical_mW_per_node": 103.36,
+    "pump_dc_W_per_node": 0.295,
+    "network_power_W": 983.41,
+    "T_ready_ms": 58.74,
+    "throughput_tok_s": 557844.3,
+    "total_energy_J": 57.766,
+    "energy_mJ_per_tok": 1.7629
+  },
+  {
+    "candidate": "M16_dyn_power_steered",
+    "feasible": true,
+    "rx_sens_dBm": -16.0,
+    "total_loss_dB": 17.5,
+    "per_comb_line_mW": 8.475,
+    "pump_optical_mW_per_node": 103.36,
+    "pump_dc_W_per_node": 0.295,
+    "network_power_W": 983.41,
+    "T_ready_ms": 58.405,
+    "throughput_tok_s": 561050.8,
+    "total_energy_J": 57.436,
+    "energy_mJ_per_tok": 1.7528
+  }
+]
