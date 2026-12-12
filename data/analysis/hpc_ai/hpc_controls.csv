@@ -1,0 +1,5 @@
+workload,E_or_O0_sst_us,OA_sst_us,OB_P1_P2_sst_us,OB_P1_P2_X_Gbps_per_direction,OB_P1_P2_Y_Gbps_per_direction,OB_P1_P2_Z_Gbps_per_direction,O0_laser_DC_W_node,OB_laser_DC_W_node,P1_laser_DC_W_node,P2_laser_DC_W_node
+Cubic halo,1238,1238,1245,192,160,160,0.996,1.216,1.171,0.996
+X-heavy halo,2182,2083,1985,256,128,128,0.996,1.216,1.171,0.996
+Z-heavy halo,2167,2069,1971,128,128,256,0.996,1.216,1.171,0.996
+FFT3D,4184,4184,4233,160,192,160,0.996,1.216,1.171,0.996
