@@ -1,0 +1,181 @@
+job,network,lane_mix_Gbps,phase,start,end,start_ns,end_ns,interval_ms,delta_us_vs_B01,delta_us_vs_A01,status
+A01,Uniform five-lane torus,30×32,1,start,W0,0,6445379,6.445379,398.918,0.0,OK
+A01,Uniform five-lane torus,30×32,2,W0,loss,6445379,9030805,2.585426,15.312,0.0,OK
+A01,Uniform five-lane torus,30×32,3,loss,J0,9030805,23822941,14.792136,1333.666,0.0,OK
+A01,Uniform five-lane torus,30×32,4,J0,C1,23822941,25934123,2.111182,478.676,0.0,OK
+A01,Uniform five-lane torus,30×32,5,C1,W1,25934123,30310577,4.376454,697.551,0.0,OK
+A01,Uniform five-lane torus,30×32,6,W1,J1,30310577,47290511,16.979934,2016.595,0.0,OK
+A01,Uniform five-lane torus,30×32,7,J1,C2,47290511,49986183,2.695672,551.649,0.0,OK
+A01,Uniform five-lane torus,30×32,8,C2,W2,49986183,54304906,4.318723,565.837,0.0,OK
+A01,Uniform five-lane torus,30×32,9,W2,Cend,54304906,64580364,10.275458,847.939,0.0,OK
+A01,Uniform five-lane torus,30×32,10,Cend,T_ready,64580364,65646771,1.066407,0.219,0.0,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,1,start,W0,0,6046461,6.046461,0.0,-398.918,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,2,W0,loss,6046461,8616575,2.570114,0.0,-15.312,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,3,loss,J0,8616575,22075045,13.45847,0.0,-1333.666,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,4,J0,C1,22075045,23707551,1.632506,0.0,-478.676,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,5,C1,W1,23707551,27386454,3.678903,0.0,-697.551,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,6,W1,J1,27386454,42349793,14.963339,0.0,-2016.595,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,7,J1,C2,42349793,44493816,2.144023,0.0,-551.649,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,8,C2,W2,44493816,48246702,3.752886,0.0,-565.837,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,9,W2,Cend,48246702,57674221,9.427519,0.0,-847.939,OK
+B01,"Traffic-aware Y/Z, five X lanes",30×32,10,Cend,T_ready,57674221,58740409,1.066188,0.0,-0.219,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,1,start,W0,0,6320474,6.320474,274.013,-124.905,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,2,W0,loss,6320474,8905752,2.585278,15.164,-0.148,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,3,loss,J0,8905752,22314165,13.408413,-50.057,-1383.723,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,4,J0,C1,22314165,24365074,2.050909,418.403,-60.273,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,5,C1,W1,24365074,28517419,4.152345,473.442,-224.109,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,6,W1,J1,28517419,43640041,15.122622,159.283,-1857.312,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,7,J1,C2,43640041,46016461,2.37642,232.397,-319.252,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,8,C2,W2,46016461,50209204,4.192743,439.857,-125.98,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,9,W2,Cend,50209204,61317859,11.108655,1681.136,833.197,OK
+C01,"Partial Y/Z redistribution, five X lanes",30×32,10,Cend,T_ready,61317859,62384047,1.066188,0.0,-0.219,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,1,start,W0,0,6679094,6.679094,632.633,233.715,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,2,W0,loss,6679094,9793163,3.114069,543.955,528.643,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,3,loss,J0,9793163,23252337,13.459174,0.704,-1332.962,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,4,J0,C1,23252337,24747029,1.494692,-137.814,-616.49,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,5,C1,W1,24747029,28214263,3.467234,-211.669,-909.22,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,6,W1,J1,28214263,43589494,15.375231,411.892,-1604.703,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,7,J1,C2,43589494,45926314,2.33682,192.797,-358.852,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,8,C2,W2,45926314,49580241,3.653927,-98.959,-664.796,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,9,W2,Cend,49580241,59783654,10.203413,775.894,-72.045,OK
+C02,"Full Y/Z redistribution, four X lanes",30×32,10,Cend,T_ready,59783654,60850477,1.066823,0.635,0.416,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,1,start,W0,0,7125747,7.125747,1079.286,680.368,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,2,W0,loss,7125747,10241803,3.116056,545.942,530.63,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,3,loss,J0,10241803,23788978,13.547175,88.705,-1244.961,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,4,J0,C1,23788978,25629968,1.84099,208.484,-270.192,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,5,C1,W1,25629968,30295132,4.665164,986.261,288.71,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,6,W1,J1,30295132,45572943,15.277811,314.472,-1702.123,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,7,J1,C2,45572943,48156680,2.583737,439.714,-111.935,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,8,C2,W2,48156680,52483277,4.326597,573.711,7.874,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,9,W2,Cend,52483277,62270510,9.787233,359.714,-488.225,OK
+C03,"Partial Y/Z redistribution, four X lanes",30×32,10,Cend,T_ready,62270510,63337333,1.066823,0.635,0.416,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,1,start,W0,0,7122602,7.122602,1076.141,677.223,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,2,W0,loss,7122602,10241471,3.118869,548.755,533.443,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,3,loss,J0,10241471,24139889,13.898418,439.948,-893.718,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,4,J0,C1,24139889,26165998,2.026109,393.603,-85.073,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,5,C1,W1,26165998,30305502,4.139504,460.601,-236.95,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,6,W1,J1,30305502,45924777,15.619275,655.936,-1360.659,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,7,J1,C2,45924777,48978398,3.053621,909.598,357.949,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,8,C2,W2,48978398,53317260,4.338862,585.976,20.139,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,9,W2,Cend,53317260,63202380,9.88512,457.601,-390.338,OK
+C04,"Uniform Y/Z base, four X lanes",30×32,10,Cend,T_ready,63202380,64269203,1.066823,0.635,0.416,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,1,start,W0,0,6046461,6.046461,0.0,-398.918,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,2,W0,loss,6046461,8616575,2.570114,0.0,-15.312,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,3,loss,J0,8616575,22075045,13.45847,0.0,-1333.666,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,4,J0,C1,22075045,23707551,1.632506,0.0,-478.676,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,5,C1,W1,23707551,27386454,3.678903,0.0,-697.551,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,6,W1,J1,27386454,42349793,14.963339,0.0,-2016.595,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,7,J1,C2,42349793,44493816,2.144023,0.0,-551.649,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,8,C2,W2,44493816,48246702,3.752886,0.0,-565.837,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,9,W2,Cend,48246702,57674221,9.427519,0.0,-847.939,OK
+D01,"Traffic-aware Y/Z, five X lanes",29×32 + 1×16,10,Cend,T_ready,57674221,58740409,1.066188,0.0,-0.219,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,1,start,W0,0,6679094,6.679094,632.633,233.715,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,2,W0,loss,6679094,9793163,3.114069,543.955,528.643,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,3,loss,J0,9793163,23252337,13.459174,0.704,-1332.962,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,4,J0,C1,23252337,24747029,1.494692,-137.814,-616.49,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,5,C1,W1,24747029,28214263,3.467234,-211.669,-909.22,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,6,W1,J1,28214263,43589494,15.375231,411.892,-1604.703,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,7,J1,C2,43589494,45926314,2.33682,192.797,-358.852,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,8,C2,W2,45926314,49580241,3.653927,-98.959,-664.796,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,9,W2,Cend,49580241,59783654,10.203413,775.894,-72.045,OK
+E01,"Full Y/Z redistribution, four X lanes",29×32 + 1×16,10,Cend,T_ready,59783654,60850477,1.066823,0.635,0.416,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,1,start,W0,0,6476624,6.476624,430.163,31.245,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,2,W0,loss,6476624,9343561,2.866937,296.823,281.511,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,3,loss,J0,9343561,22737391,13.39383,-64.64,-1398.306,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,4,J0,C1,22737391,25138855,2.401464,768.958,290.282,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,5,C1,W1,25138855,28861090,3.722235,43.332,-654.219,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,6,W1,J1,28861090,44376734,15.515644,552.305,-1464.29,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,7,J1,C2,44376734,46453122,2.076388,-67.635,-619.284,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,8,C2,W2,46453122,50200368,3.747246,-5.64,-571.477,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,9,W2,Cend,50200368,59877793,9.677425,249.906,-598.033,OK
+D02,"Traffic-aware Y/Z, five X lanes",24×32 + 6×24,10,Cend,T_ready,59877793,60944402,1.066609,0.421,0.202,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,1,start,W0,0,7731130,7.73113,1684.669,1285.751,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,2,W0,loss,7731130,10940407,3.209277,639.163,623.851,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,3,loss,J0,10940407,24640072,13.699665,241.195,-1092.471,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,4,J0,C1,24640072,26588595,1.948523,316.017,-162.659,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,5,C1,W1,26588595,30594461,4.005866,326.963,-370.588,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,6,W1,J1,30594461,46022794,15.428333,464.994,-1551.601,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,7,J1,C2,46022794,49109020,3.086226,942.203,390.554,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,8,C2,W2,49109020,53372387,4.263367,510.481,-55.356,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,9,W2,Cend,53372387,63594877,10.22249,794.971,-52.968,OK
+E02,"Full Y/Z redistribution, four X lanes",24×32 + 6×24,10,Cend,T_ready,63594877,64662249,1.067372,1.184,0.965,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,1,start,W0,0,6579522,6.579522,533.061,134.143,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,2,W0,loss,6579522,9541118,2.961596,391.482,376.17,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,3,loss,J0,9541118,23212181,13.671063,212.593,-1121.073,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,4,J0,C1,23212181,25062234,1.850053,217.547,-261.129,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,5,C1,W1,25062234,28712245,3.650011,-28.892,-726.443,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,6,W1,J1,28712245,44082111,15.369866,406.527,-1610.068,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,7,J1,C2,44082111,46590402,2.508291,364.268,-187.381,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,8,C2,W2,46590402,50364688,3.774286,21.4,-544.437,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,9,W2,Cend,50364688,60118513,9.753825,326.306,-521.633,OK
+D03,"Traffic-aware Y/Z, five X lanes",27×32 + 3×16,10,Cend,T_ready,60118513,61184701,1.066188,0.0,-0.219,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,1,start,W0,0,7892588,7.892588,1846.127,1447.209,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,2,W0,loss,7892588,11347402,3.454814,884.7,869.388,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,3,loss,J0,11347402,24893842,13.54644,87.97,-1245.696,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,4,J0,C1,24893842,27450912,2.55707,924.564,445.888,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,5,C1,W1,27450912,31096625,3.645713,-33.19,-730.741,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,6,W1,J1,31096625,47106909,16.010284,1046.945,-969.65,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,7,J1,C2,47106909,50099248,2.992339,848.316,296.667,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,8,C2,W2,50099248,53803163,3.703915,-48.971,-614.808,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,9,W2,Cend,53803163,64587589,10.784426,1356.907,508.968,OK
+E03,"Full Y/Z redistribution, four X lanes",27×32 + 3×16,10,Cend,T_ready,64587589,65655075,1.067486,1.298,1.079,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,1,start,W0,0,6356006,6.356006,309.545,-89.373,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,2,W0,loss,6356006,9137997,2.781991,211.877,196.565,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,3,loss,J0,9137997,22524238,13.386241,-72.229,-1405.895,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,4,J0,C1,22524238,24427449,1.903211,270.705,-207.971,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,5,C1,W1,24427449,28179280,3.751831,72.928,-624.623,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,6,W1,J1,28179280,43735427,15.556147,592.808,-1423.787,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,7,J1,C2,43735427,46568342,2.832915,688.892,137.243,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,8,C2,W2,46568342,50338885,3.770543,17.657,-548.18,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,9,W2,Cend,50338885,60632412,10.293527,866.008,18.069,OK
+D04,"Traffic-aware Y/Z, five X lanes",28×32 + 2×8,10,Cend,T_ready,60632412,61698860,1.066448,0.26,0.041,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,1,start,W0,0,7735207,7.735207,1688.746,1289.828,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,2,W0,loss,7735207,10835566,3.100359,530.245,514.933,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,3,loss,J0,10835566,24393425,13.557859,99.389,-1234.277,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,4,J0,C1,24393425,26390279,1.996854,364.348,-114.328,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,5,C1,W1,26390279,30330387,3.940108,261.205,-436.346,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,6,W1,J1,30330387,45556407,15.22602,262.681,-1753.914,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,7,J1,C2,45556407,48581130,3.024723,880.7,329.051,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,8,C2,W2,48581130,52056611,3.475481,-277.405,-843.242,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,9,W2,Cend,52056611,62873056,10.816445,1388.926,540.987,OK
+E04,"Full Y/Z redistribution, four X lanes",28×32 + 2×8,10,Cend,T_ready,62873056,63940662,1.067606,1.418,1.199,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,1,start,W0,0,7445316,7.445316,1398.855,999.937,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,2,W0,loss,7445316,10543668,3.098352,528.238,512.926,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,3,loss,J0,10543668,26239824,15.696156,2237.686,904.02,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,4,J0,C1,26239824,28451111,2.211287,578.781,100.105,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,5,C1,W1,28451111,33014558,4.563447,884.544,186.993,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,6,W1,J1,33014558,50874380,17.859822,2896.483,879.888,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,7,J1,C2,50874380,53540492,2.666112,522.089,-29.56,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,8,C2,W2,53540492,58102287,4.561795,808.909,243.072,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,9,W2,Cend,58102287,69259540,11.157253,1729.734,881.795,OK
+D05,"Traffic-aware Y/Z, five X lanes",6×32 + 24×24,10,Cend,T_ready,69259540,70326363,1.066823,0.635,0.416,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,1,start,W0,0,8191518,8.191518,2145.057,1746.139,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,2,W0,loss,8191518,11927206,3.735688,1165.574,1150.262,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,3,loss,J0,11927206,27166931,15.239725,1781.255,447.589,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,4,J0,C1,27166931,29226438,2.059507,427.001,-51.675,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,5,C1,W1,29226438,33530812,4.304374,625.471,-72.08,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,6,W1,J1,33530812,50337000,16.806188,1842.849,-173.746,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,7,J1,C2,50337000,53075893,2.738893,594.87,43.221,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,8,C2,W2,53075893,57413372,4.337479,584.593,18.756,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,9,W2,Cend,57413372,68392563,10.979191,1551.672,703.733,OK
+E05,"Full Y/Z redistribution, four X lanes",6×32 + 24×24,10,Cend,T_ready,68392563,69460093,1.06753,1.342,1.123,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,1,start,W0,0,9802595,9.802595,3756.134,3357.216,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,2,W0,loss,9802595,13784228,3.981633,1411.519,1396.207,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,3,loss,J0,13784228,34502750,20.718522,7260.052,5926.386,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,4,J0,C1,34502750,37705385,3.202635,1570.129,1091.453,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,5,C1,W1,37705385,43752115,6.04673,2367.827,1670.276,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,6,W1,J1,43752115,67698318,23.946203,8982.864,6966.269,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,7,J1,C2,67698318,71521990,3.823672,1679.649,1128.0,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,8,C2,W2,71521990,77568796,6.046806,2293.92,1728.083,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,9,W2,Cend,77568796,92826901,15.258105,5830.586,4982.647,OK
+D06,"Traffic-aware Y/Z, five X lanes",6×32 + 24×16,10,Cend,T_ready,92826901,93894808,1.067907,1.719,1.5,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,1,start,W0,0,10701003,10.701003,4654.542,4255.624,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,2,W0,loss,10701003,15437873,4.73687,2166.756,2151.444,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,3,loss,J0,15437873,35182327,19.744454,6285.984,4952.318,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,4,J0,C1,35182327,37911734,2.729407,1096.901,618.225,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,5,C1,W1,37911734,43948096,6.036362,2357.459,1659.908,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,6,W1,J1,43948096,66033608,22.085512,7122.173,5105.578,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,7,J1,C2,66033608,69763780,3.730172,1586.149,1034.5,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,8,C2,W2,69763780,75620346,5.856566,2103.68,1537.843,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,9,W2,Cend,75620346,89824795,14.204449,4776.93,3928.991,OK
+E06,"Full Y/Z redistribution, four X lanes",6×32 + 24×16,10,Cend,T_ready,89824795,90893637,1.068842,2.654,2.435,OK
