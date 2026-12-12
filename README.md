@@ -6,7 +6,34 @@
 
 [All 18 runs and optical comparisons](docs/COMB_GA1_RESULTS.md) · [Run data](data/analysis/comb_ga1/runs.csv) · [Phase data](data/analysis/comb_ga1/phases.csv) · [Earlier dynamic-template study](docs/RESULTS.md)
 
-Each row below describes one or two independent ASTRA-SIM runs on the same 64-node torus. Each run covers one W1/GA1 parameter update under the same BB placement with 32,768 tokens, including optimizer completion and network drain. All 18 use a 300 GHz comb with six pre-modulation splits, 18 direct lines and power steering. The power model sizes each node's pump to its most demanding branch. Energy covers the network only. Negative time changes mean faster completion.
+### Gains over the original networks
+
+One complete GA1 update covers 32,768 tokens. The tables compare the original continuous-wave distributed-feedback (CW/DFB) sources with the comb laser and power steering (PS) at 960 Gb/s per node. All energy figures cover the network.
+
+| Network allocation | Source | Ready (ms) | Tokens/s | Network W | J/update | mJ/token |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Uniform torus, five lanes per direction (B0) | CW/DFB | 65.646771 | 499,156 | 1,026.826 | 67.4078 | 2.0571 |
+| Uniform torus, five lanes per direction (B0) | Comb + PS | 65.646771 | 499,156 | 986.182 | 64.7396 | 1.9757 |
+| Traffic-aware Y/Z, five lanes per X direction (S0) | CW/DFB | 58.740409 | 557,844 | 1,026.826 | 60.3162 | 1.8407 |
+| Traffic-aware Y/Z, five lanes per X direction (S0) | Comb + PS | 58.740409 | 557,844 | 986.182 | 57.9287 | 1.7678 |
+
+Signed changes use the first configuration in each row as the reference. EDP is energy per update multiplied by update time.
+
+| Change at 960 Gb/s per node | Time | Tokens/s | Power | J/update | J saved | Tokens/J | EDP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Uniform (B0), CW/DFB → comb + PS | 0.00% | 0.00% | −3.96% | −3.96% | 2.6682 | +4.12% | −3.96% |
+| Traffic-aware Y/Z (S0), CW/DFB → comb + PS | 0.00% | 0.00% | −3.96% | −3.96% | 2.3875 | +4.12% | −3.96% |
+| Uniform CW/DFB → traffic-aware comb + PS | −10.52% | +11.76% | −3.96% | −14.06% | 9.4791 | +16.36% | −23.10% |
+
+The **14.06%** energy saving combines changes to bandwidth allocation, arbitration and optical assumptions.
+
+**Keeping each network map fixed** left all ten phase durations unchanged. Network power and energy fell **3.96%** across the two physical models. Within the same comb model, splitting the six strongest lines cut laser DC power by **49.76%** and network power by **1.50%** at the minimum feasible pump.
+
+[Improvement tables and power breakdown](docs/COMB_GA1_RESULTS.md#comparison-with-the-original-networks) · [Fixed pump results](docs/COMB_GA1_RESULTS.md#performance-at-fixed-pump-power) · [13 paired comparisons](data/analysis/comb_ga1/comparisons.csv)
+
+### Setup for the 18 comb simulations
+
+The W1/GA1 simulations use the same 64-node torus and BB placement. Timing includes optimizer completion and network drain. All 18 use a 300 GHz comb with six pre-modulation splits, 18 direct lines and power steering. The power model sizes each node's pump to its most demanding branch. Energy covers the network only. Negative time changes mean faster completion.
 
 ### Full-rate strategies
 
@@ -44,7 +71,7 @@ At 960 Gb/s on the traffic-aware five-X-lane map, splitting six strong comb line
 
 ## Earlier three-candidate study · 9 December 2026
 
-The following tables use the earlier CW/DFB source and power accounting. They include a dynamic two-template design that was outside the 18 static comb runs. Compare energy values within each study.
+The following tables use the earlier CW/DFB source and power accounting. They include a dynamic two-template design that was outside the 18 static comb runs. The [power breakdown](docs/COMB_GA1_RESULTS.md#network-power-by-component) identifies which assumptions changed between studies.
 
 > **Upload status:** Result CSVs, parameter documentation, trace-validation records, and Python reproduction scripts have been committed. The original C++, ELF binaries, execution traces, and raw output data have been validated and packaged but are still awaiting upload because of Chrome file-access permissions. The complete reproduction commands below require those files.
 
