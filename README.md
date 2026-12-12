@@ -6,6 +6,18 @@
 
 [All 18 runs and optical comparisons](docs/COMB_GA1_RESULTS.md) · [Run data](data/analysis/comb_ga1/runs.csv) · [Phase data](data/analysis/comb_ga1/phases.csv) · [Earlier dynamic-template study](docs/RESULTS.md)
 
+### What carries over from HPC to AI training?
+
+[Compare the two experiments](docs/HPC_AI_COMPARISON.md) · [Comparison tables](data/analysis/hpc_ai) · [Reproduce the calculations](scripts/compare_hpc_ai.py)
+
+Both experiments use a 64-node torus. Which resource limits the workload determines what improves.
+
+| Change | HPC communication | One GA1 training update |
+| --- | --- | --- |
+| Move bandwidth toward busy links | X-heavy halo time fell 9.03%. Cubic halo time rose 0.57%. | Traffic-aware Y/Z allocation with updated arbitration cut time by 10.52%. |
+| Match stronger lines to harder paths | Laser DC fell 3.70% with the same optical circuit switch. Lossy bypass paths made matching more valuable. | Ranking six split groups and 18 direct groups saved 0% at full rate and 38.51% of laser DC at 576 Gb/s on the same Y/Z map. |
+| Split the six strongest lines before modulation | A 32-lane calculation predicts 72.07% lower laser DC. This case has no SST run. | At 960 Gb/s, the optical model gives 49.76% lower laser DC and 1.50% lower network power at unchanged service. |
+
 ### Gains over the original networks
 
 One complete GA1 update covers 32,768 tokens. The tables compare the original continuous-wave distributed-feedback (CW/DFB) sources with the comb laser and power steering (PS) at 960 Gb/s per node. All energy figures cover the network.
