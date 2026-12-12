@@ -139,8 +139,9 @@ filters), O0 (optical torus, no OCS, no steering; computed separately).
 
 - Rate steering adds nothing here: within 2% every workload needs the full 1.024 Tb/s, so all 32 lines
   must run at 32 Gb/s. The 4% laser saving of P1 is the path-loss steering of run 1.
-- Speed: on elongated halo, O-A is 9.1% faster than E; O-B/P1/P2 7.5% (32 lines can't be split exactly
-  like 24 fibers, so they settle on 224/128/160 instead of 256/128/128). Cubic halo and FFT: no gain.
+- Speed: on elongated halo, O-A, O-B, P1 and P2 are all 9.1% faster than E (256/128/128). An earlier
+  version reported 7.5% for O-B/P1/P2; that came from a tie-break bug (equal-power settings were not
+  resolved toward the faster one), fixed in Run 3. Cubic halo and FFT: no gain.
 - P2 (no switch) reaches the same speed as P1 by moving lines instead of fibers, and avoids the switch's
   19 W/node: 11.3 W/node vs. E 15.4 and O 30.6. Its power advantage over E comes from optical links
   (O0 has the same power); its speed advantage over O0 comes from line steering.

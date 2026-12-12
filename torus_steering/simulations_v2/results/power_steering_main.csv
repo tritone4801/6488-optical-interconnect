@@ -1,0 +1,4 @@
+state,pump_at_measurement_mW,min_margin_O_dB,min_margin_P_dB,steering_gain_dB,laser_O_W_per_node,laser_P_W_per_node,laser_saving_pct,flat_comb_lower_bound_W
+100 GHz,436.4094,-0.6730,-0.4640,0.2090,1.4566,1.3876,4.7403,0.3896
+200 GHz,364.2973,0.7745,1.0388,0.2642,0.8713,0.8195,5.9441,0.2128
+300 GHz,365.9619,-0.6700,-0.4643,0.2057,1.2207,1.1637,4.6691,0.1424

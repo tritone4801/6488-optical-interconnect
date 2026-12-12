@@ -1,0 +1,7 @@
+dB_per_doubling,workload,laser_conventional_32x32G_W,laser_OB_36lines_W,laser_P1_36lines_W,laser_P2_36lines_W
+1.5,halo_cubic,0.8580,1.4758,0.7133,0.6059
+1.5,halo_elongX,0.8580,3.8548,0.7133,0.6059
+3.01,halo_cubic,1.2147,2.0895,0.8400,0.7069
+3.01,halo_elongX,1.2147,5.4577,0.8400,0.7069
+4.5,halo_cubic,1.7119,2.9434,0.9416,0.7968
+4.5,halo_elongX,1.7119,7.6914,0.9416,0.7968

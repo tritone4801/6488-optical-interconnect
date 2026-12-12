@@ -1,0 +1,3 @@
+case,avg_detune_GHz,mW_per_ring,W_per_node
+"nearby (move by up to one line, avg 1/2 spacing)",150.0,0.66,0.042
+any line to any path (avg 1/2 comb span),4800.0,21.12,1.352
