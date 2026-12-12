@@ -39,6 +39,8 @@ L_EXTRA = ps.L_EXTRA
 F_FIBERS = 24
 P_OCS_PORT = ps.P_OCS_PORT
 N_MC = 100
+RECONFIG_MS_OCS = (0.1, 1, 10, 20)     # OCS (MEMS) reconfiguration: O-A, O-B, P1 move fibers
+RECONFIG_MS_RING = (0.001, 0.01, 0.1)  # P2 retunes rings thermally: 1, 10, 100 us
 E_MAX_DIR = 1024 / 6                # Gb/s per direction for the electrical torus (fixed lanes)
 NODE_FULL = 1024                    # Gb/s, full optical node I/O (32 x 32 Gb/s)
 WORKLOADS = ["halo_cubic", "halo_elongX", "halo_elongZ", "fft3d"]
@@ -136,6 +138,53 @@ def cover(cap_list, demands, rates):
         active += 1
         bits += r
     return max(rem) <= 1e-9, active, bits
+
+
+def cover_detail(cap_list, demands, rates):
+    """Same greedy as cover(), but returns the rate each line runs at (0 = unused), in cap_list order."""
+    rem = list(demands)
+    order = sorted(range(len(cap_list)), key=lambda i: -cap_list[i])
+    out = [0] * len(cap_list)
+    for i in order:
+        c = cap_list[i]
+        if c == 0 or max(rem) <= 0:
+            break
+        j = max(range(len(rem)), key=lambda k: rem[k])
+        if rem[j] >= c:
+            r = c
+        else:
+            fit = [x for x in rates if x <= c and x >= rem[j]]
+            r = min(fit) if fit else c
+        rem[j] -= r
+        out[i] = r
+    return out
+
+
+def line_usage(case, w, design, grid, fib, tol=TOL, seed=7):
+    """Lines and rates used by P1 or P2 at its chosen setting (one OCS-loss draw for P1).
+    Returns (setting, laser_W, {rate: n_lines}, n_lines_available)."""
+    p, p0, lfix, rates = comb_case(case)
+    _, allowed = allowed_settings(w, grid, fib, tol)
+    il = ps.draw_ocs(random.Random(seed), F_FIBERS, 1.0)
+    slot = fiber_losses(len(p), il) if design == "P1" else [0.0] * len(p)
+    best = None
+    for bw, t in allowed.items():
+        dem = [bw[0], bw[0], bw[1], bw[1], bw[2], bw[2]]
+        if sum(dem) > len(p) * max(rates):
+            continue
+        g, res = design_P(p, lfix, rates, dem, slot, None)
+        if g is None:
+            continue
+        npw = node_power(design, laser_w(p0, g), res[1], res[2])
+        if best is None or npw < best[0]:
+            best = (npw, bw, g, dem)
+    if best is None:
+        return None, float("nan"), {}, len(p)
+    _, bw, g, dem = best
+    ps_sorted, ls_sorted = sorted(p, reverse=True), sorted(slot, reverse=True)
+    used = cover_detail(caps(ps_sorted, g, ls_sorted, lfix, rates, None), dem, rates)
+    cnt = {r: used.count(r) for r in sorted(set(rates) | {0}, reverse=True)}
+    return bw, laser_w(p0, g), cnt, len(p)
 
 
 def min_pump(feasible, lo=-40.0, hi=40.0):
@@ -311,7 +360,7 @@ if __name__ == "__main__":
                 o = main[w][d]
                 dt = (r0["time"] - o["time"]) / ITERS[w]                                 # us saved per iteration
                 de = (r0["energy_J_per_iter"] - o["energy_J_per_iter"]) / 64              # J saved per node-iteration
-                for tr_ms in (0.1, 1, 10, 20):
+                for tr_ms in (RECONFIG_MS_RING if d == "P2" else RECONFIG_MS_OCS):
                     n_t = tr_ms * 1000 / dt if dt > 1e-9 else float("inf")
                     n_e = o["node"] * tr_ms * 1e-3 / de if de > 1e-12 else float("inf")
                     d2.append([w, d, ref, tr_ms, dt, n_t, n_e])

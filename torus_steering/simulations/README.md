@@ -167,8 +167,8 @@ filters), O0 (optical torus, no OCS, no steering; computed separately).
   <= 0.33 W/port (12 ports); energy per iteration on elongated halo at <= 0.23 / 0.46 W/port.
   Palomar's rating (0.79 W/port) is ~5x too high.
 - D2 reconfiguration time (rs_D2): vs. E on elongated halo, 41-49 us saved per iteration, so a
-  10 / 20 ms reconfiguration needs >= 200-250 / 400-490 iterations. P2 also saves energy every
-  iteration, repaying a 10 ms reconfiguration in energy after ~40 iterations.
+  10 / 20 ms OCS reconfiguration (O-A, O-B, P1) needs >= 200-250 / 400-490 iterations. P2 has no OCS and
+  retunes rings thermally in 1-100 us, so it pays back after 0.02-2.5 iterations (and at once in energy).
 - D3 path-loss spread (rs_D345): P1 laser saving vs. O-B grows from 4% (Urata, 0.14 dB) to 17%
   (0.55 dB), 31% (1.1 dB) and 43% (1.5 dB).
 - D4 receiver slope (rs_D4b, 36-line case): P1 saving vs. the conventional design is 17% / 31% / 45%
@@ -185,3 +185,7 @@ filters), O0 (optical torus, no OCS, no steering; computed separately).
 
 Report: `E6488 Simulation Results.pdf` (11 pages, figures + explanations), rebuilt from the CSVs by
 `python3 report/make_report.py` (writes `report/report.html`, prints it with headless Chrome).
+
+Line usage (`results/rs_line_usage.csv`): P1/P2 run all 32 lines at 32G in the main case; with all lines,
+31x32G + 1x16G + 2x8G (300 GHz, 2 unused) and 39x24G + 3x16G + 5x8G (200 GHz, 5 unused). Both all-line
+cases use 8 Gb/s lines, so their savings depend on the 8G assumption.

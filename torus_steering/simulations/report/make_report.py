@@ -274,11 +274,9 @@ figs = {}
 vals = []
 for w in WLS:
     te = F(MC, w, "E", "time_us")
-    vals.append([100 * (1 - F(MC, w, d, "time_us") / te) for d in ("O-A", "P1")])
-figs["speed"] = grouped_bars([WL[w] for w in WLS], ["O-A", "P1"], vals, "Run-time reduction vs. E (%)", dec=1, ymax=10,
-                             ymin=-2.5, h=300,
-                             legend_items=[("O-A: OCS moves fibers", COL["O-A"], "box"),
-                                           ("O-B / P1 / P2: best setting within 2% (same for all three)", COL["P1"], "box")])
+    vals.append([100 * (1 - F(MC, w, d, "time_us") / te) for d in ("O-A", "O-B", "P1", "P2")])
+figs["speed"] = grouped_bars([WL[w] for w in WLS], ["O-A", "O-B", "P1", "P2"], vals, "Run-time reduction vs. E (%)",
+                             dec=1, ymax=10, ymin=-2.5, h=300)
 speed_rows = [(WL[w], F(MC, w, "E", "time_us"), main[(MC, w, "O-A")]["bandwidth_xyz_Gbps"], F(MC, w, "O-A", "time_us"),
                main[(MC, w, "P1")]["bandwidth_xyz_Gbps"], F(MC, w, "P1", "time_us")) for w in WLS]
 
@@ -342,12 +340,13 @@ def d2line(w, d, key):
         if r["workload"] == w and r["design"] == d and r["vs"] == "E" and r[key] != "inf":
             pts.append((float(r["reconfig_ms"]), float(r[key])))
     return sorted(pts)
-figs["d2"] = line_chart([("O-A time (elong. X)", COL["O-A"], d2line("halo_elongX", "O-A", "iters_to_break_even_time"), "line"),
-                         ("P1/P2 time (elong. X)", COL["P1"], d2line("halo_elongX", "P1", "iters_to_break_even_time"), "line"),
-                         ("P2 energy (elong. X)", COL["P2"], d2line("halo_elongX", "P2", "iters_to_break_even_energy"), "dash"),
-                         ("P2 energy (FFT3D)", COL["P2"], d2line("fft3d", "P2", "iters_to_break_even_energy"), "line")],
-                        "Reconfiguration time (ms)", "Iterations to break even", logx=True, logy=True,
-                        xr=(0.1, 20), yr=(0.1, 1000), h=320, xticks=[0.1, 1, 10, 20], yticks=[0.1, 1, 10, 100, 1000])
+figs["d2"] = line_chart([("O-A time (OCS)", COL["O-A"], d2line("halo_elongX", "O-A", "iters_to_break_even_time"), "line"),
+                         ("O-B / P1 time (OCS)", COL["P1"], d2line("halo_elongX", "P1", "iters_to_break_even_time"), "line"),
+                         ("P2 time (rings)", COL["P2"], d2line("halo_elongX", "P2", "iters_to_break_even_time"), "line"),
+                         ("P2 energy (rings)", COL["P2"], d2line("halo_elongX", "P2", "iters_to_break_even_energy"), "dash")],
+                        "Reconfiguration time (ms), log scale", "Iterations to break even (elong. X halo)", logx=True, logy=True,
+                        xr=(0.001, 20), yr=(0.001, 1000), h=330, xticks=[0.001, 0.01, 0.1, 1, 10, 20],
+                        yticks=[0.001, 0.01, 0.1, 1, 10, 100, 1000], vlines=[(0.001, "rings: 1-100 us"), (0.1, "OCS: 0.1-20 ms")])
 
 # Fig 9: D3 path-loss spread
 d345 = list(csv.DictReader(open(os.path.join(RES, "rs_D345_sweeps.csv"))))
@@ -384,6 +383,16 @@ for tol in (0.05, 0.10):
         tol200[(tol, w)] = out
 
 # ---------------- tables ----------------
+usage_rows = []
+_u = list(csv.DictReader(open(os.path.join(RES, "rs_line_usage.csv"))))
+for case, lab in (("300GHz_32lines", "300 GHz, 32 lines"), ("300GHz_all36", "300 GHz, all 36"), ("200GHz_all52", "200 GHz, all 52")):
+    r1 = [r for r in _u if r["comb_case"] == case and r["workload"] == "halo_elongX" and r["design"] == "P1"][0]
+    r2 = [r for r in _u if r["comb_case"] == case and r["workload"] == "halo_elongX" and r["design"] == "P2"][0]
+    mix = ", ".join(f'{r1["lines_" + k + "G"]} &times; {k} Gb/s' for k in ("32", "24", "16", "8") if int(r1["lines_" + k + "G"]))
+    io = sum(int(r1["lines_" + k + "G"]) * int(k) for k in ("32", "24", "16", "8"))
+    usage_rows.append([lab, r1["lines_available"], mix, r1["lines_unused"], f"{io} Gb/s",
+                       f'{float(r1["laser_W"]):.2f} / {float(r2["laser_W"]):.2f} W'])
+
 def table(head, rows, cls=""):
     h = "".join(f"<th>{x}</th>" for x in head)
     b = "".join("<tr>" + "".join(f"<td>{x}</td>" for x in r) + "</tr>" for r in rows)
@@ -460,7 +469,7 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 <li><b>Power is dominated by fixed costs, not the laser.</b> The router (10 W) and the OCS (19 W per node at Palomar's rating) dwarf the comb laser (~1 W). An OCS design therefore uses about twice the power of the electrical torus. P2, which steers lines with tunable filters instead of an OCS, keeps the speed benefit and uses 27% less power than electrical.</li>
 <li><b>Rate steering needs spare lines.</b> With 32 lines and a 2% slowdown limit, every workload needs the full 1.024 Tb/s, so every line must run at 32 Gb/s and rate steering cannot help (P1 saves only 4% from path-loss steering). When all comb lines are used, the weak lines carry slow links and the pump can drop: &minus;31% laser (300 GHz, 36 lines) and &minus;50% (200 GHz, 52 lines).</li>
 <li><b>Without steering, extra lines hurt.</b> Fixed-wavelength ports (O-B) end up with weak lines on fast ports, so using more lines raises the laser to 1.3&ndash;5.5 W.</li>
-<li><b>Break-even points.</b> An OCS reconfiguration of 10&ndash;20 ms must be held for 200&ndash;490 iterations to pay back in run time. Steering's laser saving grows with path-loss spread (4% at Urata's 0.14 dB, 43% at 1.5 dB) and with the receiver penalty per doubling of rate (17/31/45% at 1.5/3/4.5 dB).</li>
+<li><b>Break-even points.</b> An OCS reconfiguration of 10&ndash;20 ms must be held for 200&ndash;490 iterations to pay back in run time; P2 retunes rings in microseconds and pays back within 0.02&ndash;2.5 iterations. Steering's laser saving grows with path-loss spread (4% at Urata's 0.14 dB, 43% at 1.5 dB) and with the receiver penalty per doubling of rate (17/31/45% at 1.5/3/4.5 dB).</li>
 </ul>
 
 <h2>1. What was compared</h2>
@@ -504,7 +513,7 @@ optical:  P_node = P_router + 140.4 fJ/b &middot; (bits/s) + P_laser + 0.1 W hea
 <p>P_router = 10 W in every design. The OCS term (Palomar: 108 W / 136 ports) applies to O-A, O-B and P1. Energy per iteration = 64 nodes &times; P_node &times; run time / iterations.</p>
 
 <h2>3. Speed: when does moving bandwidth help?</h2>
-<figure>{figs["speed"]}<figcaption><b>Figure 1.</b> Run-time reduction relative to the uniform electrical torus (E). O-A re-splits 24 fibers with the OCS; O-B, P1 and P2 choose from the bandwidth grid within the 2% rule, and all three settle on the same setting. Negative = slightly slower than E but within the 2% limit. A fixed optical torus (O0) has exactly E's speed (0%).</figcaption></figure>
+<figure>{figs["speed"]}<figcaption><b>Figure 1.</b> Run-time reduction relative to the uniform electrical torus (E). O-A re-splits 24 fibers with the OCS. O-B and P1 also use the OCS but choose their bandwidth from the grid within the 2% rule; P2 reaches the same bandwidths by moving comb lines between directions instead of fibers. O-B, P1 and P2 happen to choose the same setting on every workload, so their bars are equal. Negative = slightly slower than E but within the 2% limit. A fixed optical torus (O0) has exactly E's speed (0%).</figcaption></figure>
 {table(["Workload", "E time (&mu;s)", "O-A setting (Gb/s x/y/z)", "O-A time", "O-B/P1/P2 setting", "O-B/P1/P2 time"],
        [[a, f"{b:.0f}", c, f"{d:.0f}", e, f"{f:.0f}"] for a, b, c, d, e, f in speed_rows])}
 <ul>
@@ -522,6 +531,13 @@ optical:  P_node = P_router + 140.4 fJ/b &middot; (bits/s) + P_laser + 0.1 W hea
 <h2>5. Main case: 300 GHz comb, 32 lines</h2>
 <figure>{figs["laser_main"]}<figcaption><b>Figure 3.</b> Laser power per node. Values are identical for every workload, because within 2% every workload needs the full 1.024 Tb/s, so all 32 lines run at 32 Gb/s. P1's 4% saving is steering around OCS loss differences; P2 saves 18% because it has no OCS loss at all (0.88 dB less to cover).</figcaption></figure>
 <figure>{figs["node"]}<figcaption><b>Figure 4.</b> Power per node, by component (elongated-X halo; the other workloads are the same to &plusmn;0.01 W). The router and, where present, the OCS dominate. The laser is 3&ndash;9% of an optical node.</figcaption></figure>
+<div class="box"><b>Why is the OCS so expensive here?</b> An OCS is cheaper than an electrical switch <i>per bit</i> when each port carries a lot of traffic, because its power per port does not depend on the data rate. Three things make it expensive in this model:
+<ul>
+<li><b>Each port carries little traffic.</b> Palomar uses 108 W for 136 ports, about 0.79 W per port. In a datacenter each port carries 400&ndash;800 Gb/s, so that is about 1&ndash;2 pJ/b. Here each node has 24 fibers carrying only 42.7 Gb/s each, which is 0.79 W / 42.7 Gb/s &asymp; 18.6 pJ/b, about twice the router (10 W / 1.024 Tb/s &asymp; 9.8 pJ/b).</li>
+<li><b>It replaces nothing.</b> In a datacenter an OCS replaces a layer of electrical packet switches. In this torus the nodes are wired directly to their neighbours, so E has no switch at all; the OCS is pure added power.</li>
+<li><b>The rating is for a large datacenter switch.</b> 108 W is Palomar's maximum for 136 ports, and it does not shrink with the traffic per port; a small switch built for one torus might use less per port.</li>
+</ul>
+With fewer, fuller fibers (e.g. 6&ndash;12 ports per node, with many comb lines per fiber), the OCS power would be 5&ndash;10 W per node instead of 19 W. Figure 7 shows how the comparison changes with power per port and port count.</div>
 <figure>{figs["energy"]}<figcaption><b>Figure 5.</b> Network energy per iteration (64 nodes &times; power &times; time per iteration). P2 is the lowest on every workload: it combines optical link power with the speed of a reconfigurable network. O-A and P1 are about twice E because of the OCS.</figcaption></figure>
 <ul>
 <li><b>200 GHz with 42 lines cannot reach 1.024 Tb/s</b> (42 &times; 24 = 1008 Gb/s), so O-B, P1 and P2 are infeasible at 2% for every workload. Only O-A appears in the results, because it is evaluated on the 24-fiber split at full node bandwidth; treat its 200 GHz time as optimistic.</li>
@@ -535,13 +551,18 @@ optical:  P_node = P_router + 140.4 fJ/b &middot; (bits/s) + P_laser + 0.1 W hea
 <p>With more lines than the 1.024 Tb/s target needs, some links can run at 16 or 8 Gb/s. Steering puts the weak lines on those links and the strong lines on the fast ones.</p>
 <figure>{figs["cases_halo_cubic"]}<figcaption><b>Figure 6a.</b> Laser power, cubic halo. The dashed line is the conventional design (O-A, 32 lines at 32 Gb/s). With all 36 lines, P1 needs {c36:.2f} W ({100 * (1 - c36 / conv):.0f}% less than conventional); with all 52 lines at 200 GHz, {c52:.2f} W ({100 * (1 - c52 / conv):.0f}% less). Run times are unchanged (within 2%).</figcaption></figure>
 <figure>{figs["cases_halo_elongX"]}<figcaption><b>Figure 6b.</b> Same for elongated-X halo. Without steering (O-B) the extra lines are harmful: weak lines land on ports that must run fast, forcing the pump up (5.5 W with 36 lines). P1 and P2 are unchanged from cubic halo.</figcaption></figure>
+<h3>Which lines and rates do P1 and P2 use?</h3>
+{table(["Comb case", "Lines available", "Lines used (rate)", "Unused", "Node I/O", "Laser P1 / P2"], usage_rows)}
+<p>The same mix is used on every workload (only which direction each line serves changes). In the 32-line case every line runs at 32 Gb/s, so there is no rate mixing. With all lines, steering runs nearly all lines at full rate and puts the weakest few on 16 and 8 Gb/s links, leaving the very weakest unused. In both all-line cases some lines run at 8 Gb/s, so these savings depend on the 8 Gb/s receiver assumption.</p>
 <p>The O-A rows for the all-line cases in the appendix force every line, including the &minus;10 dBm one, to full rate (laser 6.5&ndash;11.2 W). That is not a realistic design and is not used as a baseline; the conventional 32-line design is.</p>
 
 <h2 class="pb">7. Sensitivity and break-even points</h2>
 <h3>7.1 How much power may an OCS port use? (D1)</h3>
 <figure>{figs["d1"]}<figcaption><b>Figure 7.</b> Node power of P1 vs. OCS power per port (elongated-X halo). P1 matches E's node power at 0.164 W/port with 24 ports per node, or 0.328 W/port if only 12 ports are switched. On energy per iteration (which credits the 7.5% speed-up) the limits are 0.22 / 0.44 W/port for elongated halo. Palomar's rating, 0.79 W/port, is 2&ndash;5&times; too high. O-A and O-B give the same limits within 0.01 W.</figcaption></figure>
 <h3>7.2 How long can reconfiguration take? (D2)</h3>
-<figure>{figs["d2"]}<figcaption><b>Figure 8.</b> Iterations a configuration must be held to repay one reconfiguration, vs. E (log&ndash;log). In run time: O-A saves 49 &mu;s per elongated-halo iteration, so 10 ms needs 202 iterations and 20 ms needs 405; P1/P2 save 41 &mu;s (245 / 490 iterations). In energy, only P2 ever pays back, because it is the only reconfigurable design with less power than E: about 41 iterations at 10 ms on elongated halo, and 14 on FFT. Cubic halo and FFT never pay back in time.</figcaption></figure>
+<p>O-A, O-B and P1 change bandwidth by moving fibers in the OCS (MEMS mirrors, 0.1&ndash;20 ms). P2 has no OCS: it changes bandwidth by thermally retuning ring filters so that comb lines drop on different directions, which takes microseconds (1&ndash;100 &mu;s modelled).</p>
+<figure>{figs["d2"]}<figcaption><b>Figure 8.</b> Iterations a configuration must be held to repay one reconfiguration, vs. E, on elongated-X halo (log&ndash;log; values below 1 mean it pays back within the first iteration). In run time, O-A saves 49 &mu;s per iteration, so a 10 ms OCS reconfiguration needs 202 iterations and 20 ms needs 405; O-B/P1 save 41 &mu;s (245 / 490 iterations). P2 saves the same 41 &mu;s but retunes in 1&ndash;100 &mu;s, so it pays back after 0.02&ndash;2.5 iterations: it can reconfigure for every communication phase. P2 also uses less power than E, so in energy it pays back almost at once (dashed). Cubic halo and FFT gain no speed, so they never pay back in time.</figcaption></figure>
+<p>Caveat: steering between rates can also require a different pump power. The model assumes the pump can be changed as fast as the rings; if the comb needs time to restabilise after a pump change, rate changes would be slower than line moves at a fixed pump.</p>
 <h3>7.3 Path-loss spread (D3)</h3>
 <figure>{figs["d3"]}<figcaption><b>Figure 9.</b> Laser power vs. spread of the OCS loss (elongated-X halo, main case). Without steering the weakest line must cover the worst fiber, so the laser stays ~1.2 W. Steering pairs strong lines with lossy fibers: saving 4% at Urata's measured 0.14 dB, 17% at 0.55 dB, 31% at 1.1 dB and 43% at 1.5 dB.</figcaption></figure>
 <h3>7.4 Receiver penalty per doubling of rate (D4)</h3>
@@ -553,14 +574,14 @@ optical:  P_node = P_router + 140.4 fJ/b &middot; (bits/s) + P_laser + 0.1 W hea
 <ul>
 <li>Reconfigurable bandwidth gives a real but workload-specific speed-up (~9% on uneven halo exchanges, none on symmetric traffic).</li>
 <li>With today's OCS power (0.79 W/port) any OCS-based design costs about twice the node power of electrical. The OCS would need to drop below ~0.16&ndash;0.22 W/port to break even.</li>
-<li>Power steering without an OCS (P2) is the strongest design here: it keeps the speed benefit, uses less power than electrical (11.3 vs. 15.4 W/node) and, because it uses less power, repays a reconfiguration in energy within tens of iterations.</li>
+<li>Power steering without an OCS (P2) is the strongest design here: it keeps the speed benefit, uses less power than electrical (11.3 vs. 15.4 W/node) and, because rings retune in microseconds instead of milliseconds, it can reconfigure every iteration (or every phase) instead of every few hundred iterations.</li>
 <li>Rate steering cuts the laser by 31&ndash;50% when the comb has spare lines; it does nothing when every line must run at full rate. A 200 GHz comb with all 52 lines and steering has the lowest laser power found (0.51 W in P2).</li>
 <li>The laser is a small part of the node budget (router 10 W dominates), so laser savings change node power by only a few percent. They matter more if the router estimate falls or link counts grow.</li>
 </ul>
 <h3>Assumptions and caveats</h3>
 <ul>
 <li>8 Gb/s receiver operation (&minus;25.4 dBm sensitivity) is assumed; the no-8G run shows the main case does not depend on it.</li>
-<li>P2 assumes tunable ring filters at both ends can place any line on any direction's fibers; idle rings (~0.6 mW each) are not counted.</li>
+<li>P2 assumes tunable ring filters at both ends can place any line on any direction's fibers, retuning in 1&ndash;100 &mu;s; idle rings (~0.6 mW each) and the extra heater power for wide tuning ranges are not counted.</li>
 <li>The pump is assumed freely adjustable and all lines scale with it (comb shape fixed).</li>
 <li>Router power (10 W) is an engineering estimate; the optical Tx/Rx energy (140 fJ/b, driver + TIA from [4]) excludes any DSP/CDR.</li>
 <li>SST runs at 1/16 bandwidth; only ratios between designs are meaningful. Communication only (no compute time).</li>
