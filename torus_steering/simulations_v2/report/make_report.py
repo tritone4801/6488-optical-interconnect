@@ -554,6 +554,67 @@ pump_rows = [[f"{lp:g} dB", f'{float(BP[("all-to-all", lp)]["pump_vs_measured_dB
 TUNE = list(csv.DictReader(open(os.path.join(RES, "bp_tuning.csv"))))
 T_NEAR, T_ANY = float(TUNE[0]["W_per_node"]), float(TUNE[1]["W_per_node"])
 
+# ---------------- fragmented jobs (random placement) on the express torus ----------------
+def load_frag(fn):
+    acc = {}
+    for r in csv.DictReader(open(os.path.join(RES, fn))):
+        if r["sim_time_us"] in ("", "NA"):
+            continue
+        acc.setdefault(r["workload"], {}).setdefault(float(r["frac"]), []).append(float(r["sim_time_us"]))
+    return {w: {f: sum(v) / len(v) for f, v in d.items()} for w, d in acc.items()}
+FR4, FR8 = load_frag("sst_express_frag_4.csv"), load_frag("sst_express_frag_8.csv")
+FR_W = [w for w in EX_W if w[0] != "alltoall"]
+def frag_fig(FR, title):
+    return line_chart([(lab, col, [(f * 100, 100 * (FR[w][f] / FR[w][0.0] - 1)) for f in sorted(FR[w])], "line") for w, lab, col in FR_W],
+                      f"{title}: share of bandwidth on the express link (%)", "Extra run time vs. no bypass (%), higher = slower",
+                      w=360, h=290, xr=(0, 60), yr=None, hlines=[(0, "no bypass", "#555")], end_labels=False,
+                      legend_items=[(lab, col, "line") for w, lab, col in FR_W])
+figs["frag4"], figs["frag8"] = frag_fig(FR4, "4x4x4"), frag_fig(FR8, "8x8x8")
+def frag_best(FR, w):
+    f = min((x for x in FR[w] if x > 0), key=FR[w].get); return f, 100 * (FR[w][f] / FR[w][0.0] - 1)
+def frag_pen(FR, EXL, w): return 100 * (FR[w][0.0] / EXL[w][0.0] - 1)
+frag_rows = []
+for lab_net, FR, EXL in (("4&times;4&times;4", FR4, EX), ("8&times;8&times;8", FR8, EX8)):
+    for w, lab, col in FR_W:
+        f, g = frag_best(FR, w)
+        frag_rows.append([lab_net, lab, f"+{frag_pen(FR, EXL, w):.0f}%", f"{f * 100:.0f}%", f"{g:+.1f}%"])
+
+# ---------------- far traffic: 2x2 plain/express x no steering/steering ----------------
+F2 = list(csv.DictReader(open(os.path.join(RES, "far_2x2.csv"))))
+F2_SHORT = {"halo_cubic": "Halo", "halo_elongX": "Halo X", "halo_cubic_frag": "Halo fr.",
+            "halo_elongX_frag": "Halo X fr.", "fft3d_frag": "FFT fr.", "halo_interleave": "Interleav.",
+            "halo_tornado": "Tornado", "pair_opposite": "Opposite", "pair_bitcomp": "Bit-comp."}
+F2_LONG = {"halo_cubic": "Halo, compact", "halo_elongX": "Halo X-heavy, compact", "halo_cubic_frag": "Halo, fragmented",
+           "halo_elongX_frag": "Halo X-heavy, fragmented", "fft3d_frag": "FFT, fragmented", "halo_interleave": "Halo, interleaved jobs",
+           "halo_tornado": "Halo, tornado", "pair_opposite": "Pairs, opposite node", "pair_bitcomp": "Pairs, bit-complement"}
+COL.update({"f2_ps": "#f4b6cf", "f2_ef": "#00b894", "f2_es": "#8a1c4a"})
+F2_FIX = float(F2[0]["f_fixed"])
+F2_SER = [("f2_ps", "speedup_plain_steer_pct", "Plain torus + steering (rings move bandwidth between X/Y/Z)"),
+          ("f2_ef", "speedup_express_fixed_pct", f"Express torus, share fixed at {F2_FIX * 100:.0f}% (no steering)"),
+          ("f2_es", "speedup_express_steer_pct", "Express torus + steering (rings pick the express share per job)")]
+f2_groups = [F2_SHORT[r["workload"]] for r in F2]
+f2_vals = {F2_SHORT[r["workload"]]: {k: round(float(r[c])) + 0.0 for k, c, _ in F2_SER} for r in F2}
+figs["far2x2"] = grouped_bars(f2_groups, [k for k, _, _ in F2_SER], [[f2_vals[g][k] for k, _, _ in F2_SER] for g in f2_groups], "Faster than plain torus (%), higher = faster",
+                              w=720, h=340, dec=0, ymin=-45, ymax=95, refs=[(0, "plain torus, no steering")],
+                              legend_items=[(lab, COL[k], "box") for k, _, lab in F2_SER])
+def f2(w, k): return float(next(r for r in F2 if r["workload"] == w)[k])
+F2_FAR = [r for r in F2 if r["workload"] in ("halo_interleave", "halo_tornado", "pair_opposite", "pair_bitcomp")]
+F2_NEAR = [r for r in F2 if r not in F2_FAR]
+F2_GAIN_LO = min(float(r["speedup_express_steer_pct"]) for r in F2_FAR)
+F2_GAIN_HI = max(float(r["speedup_express_steer_pct"]) for r in F2_FAR)
+F2_X_HI = f2("pair_opposite", "t_plain_us") / f2("pair_opposite", "t_express_steer_us")
+F2_FIX_LOSS = min(float(r["speedup_express_fixed_pct"]) for r in F2_NEAR)
+f2_laser_rows = []
+for lp in ("1", "2", "3"):
+    es = [float(r[f"laser_express_steer_{lp}dB_W"]) for r in F2_FAR]
+    en = [float(r[f"laser_express_steer_nosteer_{lp}dB_W"]) for r in F2_FAR]
+    f2_laser_rows.append([f"{lp} dB", f'{f2("halo_cubic", "laser_plain_W"):.2f} W', f'{f2("halo_cubic", "laser_plain_steer_W"):.2f} W',
+                          f'{f2("halo_cubic", f"laser_express_fixed_{lp}dB_W"):.2f} W',
+                          f"{min(en):.2f}&ndash;{max(en):.2f} W", f"{min(es):.2f}&ndash;{max(es):.2f} W"])
+f2_time_rows = [[F2_LONG[r["workload"]], f'{float(r["t_plain_us"]):,.0f}', f'{float(r["t_plain_steer_us"]):,.0f} ({r["split_plain_steer"]})',
+                 f'{float(r["t_express_fixed_us"]):,.0f}', f'{float(r["t_express_steer_us"]):,.0f} ({float(r["f_steer"]) * 100:.0f}%)'] for r in F2]
+LC = {r["case"]: float(r["sim_time_us"]) for r in csv.DictReader(open(os.path.join(RES, "link_check_times.csv")))}
+
 # ---------------- network diagrams ----------------
 RING_C, EXP_C = "#1757ac", "#d6336c"
 def ring_panel(n, express, x0, y0, r, title, note):
@@ -692,7 +753,8 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 <div class="bangs">
 <div class="bang"><h4>Main results</h4><ul>
 <li><b>Bypass torus, Fig. 14:</b> bypass paths add loss, so without steering the laser climbs. Steering gives the lossy paths to the strong comb lines and saves {bp_lo:.0f}&ndash;{bp_max:.0f}% of the laser compared with the same bypass network without steering (all-to-all, {min(BP_LP):g}&ndash;{BP_OK:g} dB per bypassed node), keeping it at the plain-torus level. Steering makes bypass free in laser power; it does not make bypass save power or time.</li>
-<li><b>Larger torus, Fig. 16 + table:</b> with 8 nodes per ring each express path passes 3 nodes, so steering saves more ({float(bpe8[(fm8, 1.0)]["laser_saving_pct"]):.0f}% at 1 dB, {float(bpe8[(fm8, 2.0)]["laser_saving_pct"]):.0f}% at 2 dB). Bypass itself does not make jobs faster here: with the node's bandwidth fixed, moving bandwidth to express links slows neighbour traffic (best case {-FFT8_G:.0f}% faster for FFT, others slower).</li>
+<li><b>Far traffic, Fig. 18:</b> when most traffic goes far (interleaved jobs, tornado, opposite-node and bit-complement patterns), express links with ring steering make jobs {F2_GAIN_LO:.0f}&ndash;{F2_GAIN_HI:.0f}% faster (opposite-node pairs {F2_X_HI:.1f}&times;) at the plain-torus laser, and never slower on near traffic (steering picks 0% express). A fixed express share without steering slows halos up to {-F2_FIX_LOSS:.0f}% and needs {100 * (f2("halo_cubic", "laser_express_fixed_1dB_W") / f2("halo_cubic", "laser_plain_W") - 1):.0f}% more laser at 1 dB per node.</li>
+<li><b>Larger torus, Fig. 16 + table:</b> with 8 nodes per ring each express path passes 3 nodes, so steering saves more ({float(bpe8[(fm8, 1.0)]["laser_saving_pct"]):.0f}% at 1 dB, {float(bpe8[(fm8, 2.0)]["laser_saving_pct"]):.0f}% at 2 dB). For compact and fragmented jobs bypass does not make them faster: with the node's bandwidth fixed, moving bandwidth to express links slows neighbour traffic (best case {-FFT8_G:.0f}% for FFT).</li>
 <li><b>Plain torus, Fig. 5:</b> paths differ little, so steering saves {st_sav[0]:.0f}% at the measured OCS spread, rising to {st_sav[3]:.0f}% at 1.5 dB.</li>
 <li><b>Same speed, less laser, Fig. 11:</b> matching a fixed optical torus's speed, steering needs up to 75% less laser on uneven traffic.</li>
 <li><b>Fast retuning, Fig. 12:</b> retuning rings every traffic phase is {ph_gain("net", "halo_elongX+halo_elongZ", "P2"):.1f}% faster than any fixed setting; an OCS (10&ndash;20 ms) cannot do this.</li>
@@ -700,7 +762,7 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 <div class="bang b2"><h4>What was tested</h4><ul>
 <li><b>Designs:</b> E electrical; O-A/O-B with an OCS, no steering; <b>P1</b> OCS + steering; <b>P2</b> steering with tunable rings, no OCS; O0/O0-R fixed optical torus (no steering).</li>
 <li><b>Networks:</b> 4&times;4&times;4 torus (64 nodes); the same with express <i>bypass</i> links to the opposite node of each ring; 8&times;8&times;8 bypass torus (512 nodes).</li>
-<li><b>Traffic:</b> halo exchange (even and uneven), 3D FFT, all-to-all; jobs that switch between two patterns.</li>
+<li><b>Traffic:</b> halo exchange (even and uneven), 3D FFT, all-to-all; jobs that switch between two patterns; compact, fragmented (random placement) and far-traffic jobs (interleaved, tornado, opposite-node, bit-complement).</li>
 <li><b>Method:</b> SST simulates run time for each bandwidth split; a calibrated link budget finds the smallest pump that lets every comb line reach its receiver, with and without steering.</li>
 <li><b>Sweeps:</b> path-loss spread, loss per bypassed node (0.25&ndash;5 dB, sourced), NIC speed, retune time, OCS ports and link electronics.</li>
 </ul></div>
@@ -710,7 +772,7 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 <p><b>Power steering</b> means choosing which comb line goes to which link (and at what rate), so that strong lines serve the links that need the most power. The results separate into three kinds of benefit, and only the first is unique to a comb:</p>
 <p><b>A. Unique to power steering: the comb's lines are unequal (16.6 dB from strongest to weakest), so where each line goes matters.</b></p>
 <ul>
-<li><b>Large saving when paths differ.</b> In a torus with optical bypass (lightpaths that pass through intermediate nodes), far destinations get lossy paths. Giving those paths to the strong lines keeps the pump low: steering saves {bp_lo:.0f}&ndash;{bp_max:.0f}% of the laser for all-to-all traffic at {min(BP_LP):g}&ndash;{BP_OK:g} dB per bypassed node (Section 8.3). Above {BP_OK:g} dB even the steered design needs more pump than the comb was measured at. Two caveats: bypass barely speeds things up in SST (at best {-A2A_GAIN:.1f}% in the 4&times;4&times;4 torus and {-FFT8_G:.1f}% in an 8&times;8&times;8 torus, slower otherwise; Section 8.4), and the ring tuning that steering needs costs 0.04&ndash;1.4 W per node depending on how far rings must tune (Section 8.5).</li>
+<li><b>Large saving when paths differ.</b> In a torus with optical bypass (lightpaths that pass through intermediate nodes), far destinations get lossy paths. Giving those paths to the strong lines keeps the pump low: steering saves {bp_lo:.0f}&ndash;{bp_max:.0f}% of the laser for all-to-all traffic at {min(BP_LP):g}&ndash;{BP_OK:g} dB per bypassed node (Section 8.3). Above {BP_OK:g} dB even the steered design needs more pump than the comb was measured at. Bypass also speeds things up when most traffic goes far: with steering choosing the express share per job, interleaved, tornado, opposite-node and bit-complement traffic run {F2_GAIN_LO:.0f}&ndash;{F2_GAIN_HI:.0f}% faster, and near-neighbour jobs lose nothing (Section 8.5); for compact and fragmented jobs it does not help (Section 8.4). One caveat: the ring tuning that steering needs costs 0.04&ndash;1.4 W per node depending on how far rings must tune (Section 8.6).</li>
 <li><b>Small saving in the plain torus.</b> All links are one short hop with nearly equal loss, so steering saves only {st_sav[0]:.0f}% (Urata's 0.14 dB spread); {st_sav[4]:.0f}% if links may run at mixed rates.</li>
 </ul>
 <p><b>B. Shared with other fast photonic switches: rings can move bandwidth.</b></p>
@@ -845,7 +907,7 @@ The table below shows how node power depends on the port count and on the optica
 <li><b>Light goes onto the chip and back out</b> (through the node's 8 rings): 2 couplers (0.7&ndash;3 dB) + 2 connectors (0.15&ndash;0.75 dB) + 8 rings (0.02&ndash;0.1 dB) &asymp; <b>1.9 dB at best, 4&ndash;5 dB typical, up to 8 dB</b>.</li>
 </ul>
 {table(["Traffic", "Hops", "Loss per node passed (dB)", "Path spread (dB)", "Laser: no steering &rarr; steering", "Node: no steering &rarr; steering"], bp_rows, "small")}
-<div class="box"><b>Result: this is the clearest benefit of power steering itself.</b> Steering saves {bpv("pencil", 0.25, "laser_saving_pct"):.0f}&ndash;{bpv("pencil", BP_HI, "laser_saving_pct"):.0f}% of the laser for the FFT pencil and {bp_lo:.0f}&ndash;{bp_max:.0f}% for all-to-all ({bp_mid:.0f}% at 1 dB per node, the fiber-level case; {bp_max:.0f}% at {BP_OK:g} dB). At 4 dB, typical for on-chip pass-through, the saving is still {bpv("all-to-all", 4.0, "laser_saving_pct"):.0f}%, but even the steered design then needs more pump than the comb was measured at. <b>Why it works:</b> the comb's lines differ by 16.6 dB (15.9 to &minus;0.7 dBm), and the weakest line sets the pump. Steering gives the long, lossy paths to the strong lines, which have power to spare, and keeps the weakest lines on 1-hop paths, so the pump does not have to rise. Without steering, a weak line sooner or later lands on a long path and the whole pump must go up to serve it. This benefit comes from the comb's uneven line powers, not from removing a switch. At {BP_OK:g} dB per node it also saves {bpv("all-to-all", BP_OK, "node_nosteer_W") - bpv("all-to-all", BP_OK, "node_steer_W"):.1f} W of node power ({bp_node_ok:.0f}%). The 4&ndash;5 dB rows need pump far beyond the measured comb state even with steering (Section 8.5), so treat them as out of range.</div>
+<div class="box"><b>Result: this is the clearest benefit of power steering itself.</b> Steering saves {bpv("pencil", 0.25, "laser_saving_pct"):.0f}&ndash;{bpv("pencil", BP_HI, "laser_saving_pct"):.0f}% of the laser for the FFT pencil and {bp_lo:.0f}&ndash;{bp_max:.0f}% for all-to-all ({bp_mid:.0f}% at 1 dB per node, the fiber-level case; {bp_max:.0f}% at {BP_OK:g} dB). At 4 dB, typical for on-chip pass-through, the saving is still {bpv("all-to-all", 4.0, "laser_saving_pct"):.0f}%, but even the steered design then needs more pump than the comb was measured at. <b>Why it works:</b> the comb's lines differ by 16.6 dB (15.9 to &minus;0.7 dBm), and the weakest line sets the pump. Steering gives the long, lossy paths to the strong lines, which have power to spare, and keeps the weakest lines on 1-hop paths, so the pump does not have to rise. Without steering, a weak line sooner or later lands on a long path and the whole pump must go up to serve it. This benefit comes from the comb's uneven line powers, not from removing a switch. At {BP_OK:g} dB per node it also saves {bpv("all-to-all", BP_OK, "node_nosteer_W") - bpv("all-to-all", BP_OK, "node_steer_W"):.1f} W of node power ({bp_node_ok:.0f}%). The 4&ndash;5 dB rows need pump far beyond the measured comb state even with steering (Section 8.6), so treat them as out of range.</div>
 <p><b>Limits of this test.</b> The pass-through loss depends on how bypass is built (fiber-level vs. on-chip, above), so results are given over the whole range. Only the laser is modelled: the speed benefit of bypass (skipping routers) and the extra rings needed to add/drop and pass lines are not. Steering assumes tunable rings can put any line on any lightpath, as in P2.</p>
 
 <h3>8.4 SST check: does bypass make the torus faster?</h3>
@@ -863,7 +925,31 @@ The table below shows how node power depends on the port count and on the optica
 <p>Because each express path passes 3 nodes, the loss differences are larger than in the 4&times;4&times;4 torus, and so is steering's saving: {float(bpe8[(fm8, 1.0)]["laser_saving_pct"]):.0f}% at 1 dB per node and {float(bpe8[(fm8, 2.0)]["laser_saving_pct"]):.0f}% at 2 dB, with the steered pump still below the measured comb point up to 3 dB per node.</p>
 
 
-<h3>8.5 Two practical checks on steering</h3>
+<p><b>Fragmented jobs: traffic between distant nodes.</b> On a busy machine a job rarely gets a compact block of nodes; the scheduler scatters its ranks, so ranks that talk to each other (halo neighbours, FFT partners) can sit far apart. This is the traffic bypass is meant for. SST reran the express-link sweep with each rank placed on a random node (3 random placements, averaged):</p>
+<figure><div style="display:flex; gap:4px;"><div style="flex:1">{figs["frag4"]}</div><div style="flex:1">{figs["frag8"]}</div></div><figcaption><b>Figure 17.</b> Fragmented jobs: extra run time with express links vs. the same fragmented job without bypass (below 0 = bypass is faster).</figcaption></figure>
+{table(["Torus", "Workload", "Fragmentation penalty (no bypass, vs. compact job)", "Best express share", "Run time at best share vs. no bypass"], frag_rows, "small")}
+<div class="box"><b>Result: scattering a job's ranks makes it slower (+{min(frag_pen(FR8, EX8, w) for w, _, _ in FR_W):.0f}&ndash;{max(frag_pen(FR8, EX8, w) for w, _, _ in FR_W):.0f}% on 8&times;8&times;8), but express links do not win that back:</b> with random placement each rank's partners land at all distances, near and far, so the traffic is spread over both link kinds and taking bandwidth from the rings still hurts. Express links pay off when most of the traffic goes far, which is tested next.</div>
+
+<h3>8.5 Traffic that goes far: plain vs. express torus, with and without steering</h3>
+<p><b>Test.</b> Four designs on the 8&times;8&times;8 torus, all with the same 1.024 Tb/s per node:</p>
+{table(["", "No steering", "With steering (P2 tunable rings)"], [
+  ["<b>Plain torus</b>", "even split, 170.7 Gb/s per direction", "rings move bandwidth between X/Y/Z per job (best of 5&ndash;16 splits)"],
+  ["<b>Express torus</b>", f"express share fixed in hardware at {F2_FIX * 100:.0f}% for every job (the share with the best average)", "rings pick the express share per job (0&ndash;80%; 0% = plain torus)"]], "small")}
+<p>Workloads: the compact and fragmented jobs from above, plus four patterns where most traffic goes far, the classic worst cases for a torus:</p>
+<ul>
+<li><b>Interleaved halo:</b> two jobs alternate around each ring, so each rank's halo neighbours sit 3&ndash;4 hops away.</li>
+<li><b>Tornado halo:</b> every neighbour is exactly 3 hops away (k/2&minus;1 on a ring of 8), in both directions.</li>
+<li><b>Opposite-node pairs:</b> every node exchanges data with the node on the far side of every ring (4 hops in each dimension).</li>
+<li><b>Bit-complement pairs:</b> node (x,y,z) exchanges with (7&minus;x, 7&minus;y, 7&minus;z): 1 or 3 hops per dimension.</li>
+</ul>
+<figure>{figs["far2x2"]}<figcaption><b>Figure 18.</b> How much faster each design is than the plain torus without steering (dashed line at 0; above = faster). Left: compact jobs (Halo, Halo X = X-heavy); middle: fragmented jobs (fr., random placement); right: far-traffic patterns. Steering on the plain torus only helps when one dimension carries more traffic (compact X-heavy halo, +{f2("halo_elongX", "speedup_plain_steer_pct"):.0f}%); far traffic loads X, Y and Z equally, so there is nothing to rebalance. A fixed express share wins on far traffic but costs {-F2_FIX_LOSS:.0f}% on compact halos. Express + steering picks 0% for near traffic (no loss) and a large share for far traffic ({F2_GAIN_LO:.0f}&ndash;{F2_GAIN_HI:.0f}% faster; opposite-node pairs {F2_X_HI:.1f}&times; faster). Express + steering was simulated with an even X/Y/Z split; letting it also rebalance X/Y/Z would add the plain-torus steering gain (X-heavy halo: {f2("halo_elongX", "t_plain_steer_us"):,.0f} &mu;s).</figcaption></figure>
+{table(["Workload", "Plain (&mu;s)", "Plain + steering (&mu;s, split X/Y/Z)", f"Express fixed {F2_FIX * 100:.0f}% (&mu;s)", "Express + steering (&mu;s, share)"], f2_time_rows, "small")}
+<p><b>Laser power for the same four designs</b> (link budget; every express lightpath passes 3 nodes; the laser depends only on how many lines use express paths and on the loss per node passed). For express + steering the range covers the four far-traffic workloads at the share each chose; the &ldquo;same share, no steering&rdquo; column shows what that share would cost without steering:</p>
+{table(["Loss per node passed", "Plain", "Plain + steering", f"Express fixed {F2_FIX * 100:.0f}%", "Express, chosen share, no steering", "Express + steering"], f2_laser_rows, "small")}
+<div class="box"><b>Result: express links plus steering give the best of both.</b> Express links shorten far paths, which makes far traffic {F2_GAIN_LO:.0f}&ndash;{F2_GAIN_HI:.0f}% faster, but on their own they cost twice: a fixed express share slows near-neighbour jobs (up to {-F2_FIX_LOSS:.0f}%), and the extra optical loss raises the laser ({f2("halo_cubic", "laser_express_fixed_1dB_W"):.2f} W instead of {f2("halo_cubic", "laser_plain_W"):.2f} W at 1 dB per node, {f2("halo_cubic", "laser_express_fixed_2dB_W"):.2f} W at 2 dB). Tunable-ring steering removes both costs: it chooses the express share per job (0% for halos, so never slower than the plain torus) and puts the strong comb lines on the lossy express paths, so the laser stays at the plain-torus level ({f2("pair_opposite", "laser_express_steer_1dB_W"):.2f} W even with 80% of lines on express paths at 1 dB per node). Steering on the plain torus alone cannot do this: it can only rebalance X/Y/Z, which far traffic does not need.</div>
+<p><b>Why bypass lost before (link-use check).</b> SST recorded the bits sent on every router port for two runs with 27% of the bandwidth on express links. Averaged over the run, links are busy only 5&ndash;20% of the time and none is busy more than 54%: these jobs send in bursts, and each exchange waits for its slowest message. In the fragmented halo the express and ring links carry about the same share (13% vs. 13% busy), so cutting the rings' bandwidth slows the ring-bound part of each burst ({LC["halo_frag_express27"]:,.0f} vs. {LC["halo_frag_nobypass"]:,.0f} &mu;s). In the tornado halo the express links carry most of the data (15% busy vs. 5% for the rings), which is why it gains once the express share is large enough (33%).</p>
+
+<h3>8.6 Two practical checks on steering</h3>
 <p><b>1. Can the comb supply the extra pump?</b> The model assumes every comb line gets stronger in proportion when the pump is raised. That was measured only around one operating point, and a comb can change state at higher pump. The table shows how far above that measured point the pump must go (all-to-all bypass):</p>
 {table(["Loss per node passed", "Pump vs. measured point, no steering", "Pump vs. measured point, steering"], pump_rows, "small")}
 <p>With steering the pump stays at or below the measured point up to 3 dB per node. Without steering it must rise by several dB beyond 1&ndash;2 dB per node; if the comb cannot stay in the same state there, the no-steering design simply does not work. Either way, this strengthens the case for steering.</p>
@@ -876,6 +962,7 @@ The table below shows how node power depends on the port count and on the optica
 <li><b>Steering's main benefit is functional.</b> Without an OCS, steering comb lines between directions is what makes the torus reconfigurable: +9.1% on uneven traffic at no extra power, retuning in microseconds. This lets a design drop the OCS ({OCS_W:.1f} W per node at Palomar's rating with {rs.F_FIBERS} ports) without losing the speed-up.</li>
 <li><b>Steering's direct laser saving is small at today's numbers</b> ({st_sav[0]:.0f}% with Urata's very uniform OCS and every line at full rate). It grows with path-loss differences (up to {st_sav[3]:.0f}% at 1.5 dB spread) and with rate mixing ({st_sav[4]:.0f}% at 5% slowdown; 31&ndash;50% with every comb line in use, Appendix A).</li>
 <li><b>Steering pays off most when path losses differ</b> (Sections 8.3&ndash;8.5): with optical bypass, all-to-all traffic needs 1&ndash;5-hop lightpaths, and steering saves {bp_lo:.0f}&ndash;{bp_max:.0f}% of the laser (up to {bp_node_ok:.0f}% of node power) at {min(BP_LP):g}&ndash;{BP_OK:g} dB per bypassed node by giving the long paths to the strong comb lines. This is the strongest case for power steering itself. Bypass itself has to be justified by power or latency rather than bandwidth: SST shows at most a {-A2A_GAIN:.1f}% speed gain in the 4&times;4&times;4 torus and {-FFT8_G:.1f}% in an 8&times;8&times;8 torus. Ring tuning (0.04&ndash;1.4 W per node) must be kept small for the saving to survive.</li>
+<li><b>Express links + steering win on far traffic</b> (Section 8.5): for interleaved, tornado, opposite-node and bit-complement traffic the express torus with steering is {F2_GAIN_LO:.0f}&ndash;{F2_GAIN_HI:.0f}% faster than the plain torus (up to {F2_X_HI:.1f}&times;), never slower on near traffic, and keeps the plain-torus laser. Without steering, express links either slow near-neighbour jobs (fixed share) or raise the laser; steering on the plain torus alone does not help far traffic.</li>
 <li><b>A slow NIC did not create a power saving</b> (Section 8.1): bursty halo traffic keeps the active links busy. Held to the same speed as a fixed optical torus, steering cuts its laser by up to 75% on uneven traffic.</li>
 <li><b>Laser savings barely move node power</b>, because the laser is ~1 W of a 12&ndash;22 W node. They would matter more if router or link electronics shrink.</li>
 <li><b>OCS-based designs</b> cost {N_P1 / N_E:.1f}&times; the node power of electrical at Palomar's per-port rating with {rs.F_FIBERS} ports; the OCS would need ~{X12:.2f} W/port to break even, and its 10&ndash;20 ms reconfiguration needs 200&ndash;490 iterations to pay back.</li>
@@ -884,7 +971,7 @@ The table below shows how node power depends on the port count and on the optica
 <h3>Assumptions and caveats</h3>
 <ul>
 <li>8 Gb/s receiver operation (&minus;25.4 dBm sensitivity) is assumed; the main case never uses it, the mixed-rate cases do.</li>
-<li>P2 assumes tunable ring filters at both ends can place any line on any direction's fibers, retuning in 1&ndash;100 &mu;s; ring tuning power is not in the node totals but is estimated separately (0.04&ndash;1.4 W per node, Section 8.5). P2's paths are assumed loss-uniform, so its steering gain on laser power is zero by construction; real path differences would give it some gain (Figure 5).</li>
+<li>P2 assumes tunable ring filters at both ends can place any line on any direction's fibers, retuning in 1&ndash;100 &mu;s; ring tuning power is not in the node totals but is estimated separately (0.04&ndash;1.4 W per node, Section 8.6). P2's paths are assumed loss-uniform, so its steering gain on laser power is zero by construction; real path differences would give it some gain (Figure 5).</li>
 <li>The pump is assumed freely adjustable and all lines scale with it (comb shape fixed).</li>
 <li>Router power (10 W) is an engineering estimate; optical link electronics are taken as {ps.E_OPT_LINK_PJ:g} pJ/b (range 0.5&ndash;3 pJ/b in the sensitivity table).</li>
 <li>SST runs at 1/16 bandwidth; only ratios between designs are meaningful. Communication only (no compute time).</li>

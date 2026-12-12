@@ -214,3 +214,14 @@ cases use 8 Gb/s lines, so their savings depend on the 8G assumption.
 - NIC result: 0.5x changes nothing (halo uses one dimension at a time); 0.25x slows everything 6-20% but the best setting stays full power, so no power saving appears. At equal speed to a fixed optical torus with adaptive rates (O0-R), P2 cuts the laser 9-75%.
 - Phase result: alternating X<->Z halo, steering every phase (1 us retune) is 5.2% faster than any single setting (5.6% at NIC 0.25x); X<->FFT 1.4-2.9%. 10 us retunes keep most of the gain.
 - Optical bypass (`power/bypass.py` -> `results/bp_bypass.csv`): express lightpaths past intermediate nodes; loss per node passed swept 0.25-2 dB. Steering saves 7-22% of the laser (FFT pencil) and 14-70% (all-to-all); without steering the laser rises to 3.3 W, with steering it stays at 0.97 W.
+
+### v2 update (2026-12-12): far traffic, 2x2 plain/express x no steering/steering (Section 8.5, Figure 18)
+- SST: `sst/torus-express/far_sweep.sh` (137 runs, 8x8x8 + 4x4x4), placements in `placement.py`
+  (tornado, interleave for Halo3D; opposite, bitcomp for BiPingPong pairs) -> `results/sst_far_sweep.csv`.
+  Fragmented jobs (random placement, 3 seeds) -> `results/sst_express_frag_{4,8}.csv`.
+- Link-use check (router port statistics, `link_check.sh` + `link_util.py`) -> `results/link_check_{times,use}.csv`.
+- Analysis: `power/far_analysis.py` -> `results/far_2x2.csv`, `results/far_express_curves.csv`.
+- Result: express + steering 15-90% faster on far traffic (opposite-node pairs 9.7x), never slower on near traffic,
+  laser at plain-torus level; a fixed 33% express share slows compact halos up to 40% and needs +45% laser at 1 dB/node.
+- Ember TrafficGen needs exactly 2 ranks, so steady random traffic was not simulated. One redundant run
+  (opposite pairs, plain torus 256/128/128) was stopped after 38 min; less even splits were already slower.

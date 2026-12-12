@@ -28,6 +28,9 @@ p.add_argument("--bw", default="", help="per-direction link bandwidth x,y,z in G
 p.add_argument("--ebw", required=True, help="express link bandwidth ex,ey,ez in Gb/s")
 p.add_argument("--host-bw", type=float, default=0, help="Gb/s injection; default = total fiber I/O")
 p.add_argument("--link-latency", default="20ns")
+p.add_argument("--alloc", default="linear", help="rank placement: linear (compact), random (fragmented), or tornado/interleave/opposite/bitcomp/pairadj (placement.py)")
+p.add_argument("--seed", type=int, default=1, help="seed for --alloc random")
+p.add_argument("--stats", default="", help="write per-port router statistics (bits sent, stalls, idle) to this CSV")
 args = p.parse_args(sys.argv[1:])
 
 n = [int(x) for x in args.fibers.split("x")]
@@ -104,8 +107,18 @@ ep.nic.nic2host_lat = "100ns"
 
 system = System()
 system.setTopology(topo)
-system.allocateNodes(ep, "linear")
+if args.alloc == "linear":
+    system.allocateNodes(ep, "linear")
+elif args.alloc == "random":
+    system.allocateNodes(ep, "random", args.seed)
+else:                                            # far-traffic placements, see placement.py
+    sys.path.insert(0, "/work/sst-torus"); import placement
+    system.allocateNodes(ep, "indexed", placement.nids(args.alloc, args.shape))
 system.build()
+if args.stats:                                   # per-port link use, for the express vs. ring load check
+    sst.setStatisticLoadLevel(5)
+    sst.setStatisticOutput("sst.statOutputCSV", {"filepath": args.stats, "separator": ","})
+    sst.enableAllStatisticsForComponentType("merlin.hr_router", {"type": "sst.AccumulatorStatistic", "rate": "0ns"}, True)
 # per-dimension bandwidth: pymerlin drops unknown router params, so add them to each router component
 kx, ky, kz = (int(v) for v in args.shape.split("x"))
 group_bw = {f"link_bw:{g}": f"{b:g}Gb/s" for g, b in zip("xyz", bw)}

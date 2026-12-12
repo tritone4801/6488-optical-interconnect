@@ -1,0 +1,7 @@
+case,link_kind,ports,mean_use_pct,max_use_pct
+halo_frag_nobypass,ring,3072,20.2,53.6
+halo_frag_express27,ring,3072,12.6,38.3
+halo_frag_express27,express,1536,12.8,45.3
+tornado_nobypass,ring,3072,11.9,13.7
+tornado_express27,ring,3072,5.4,6.2
+tornado_express27,express,1536,14.6,16.7
