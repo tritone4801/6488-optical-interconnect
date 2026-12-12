@@ -196,3 +196,4 @@ cases use 8 Gb/s lines, so their savings depend on the 8G assumption.
 - `power/nic_phase.py` -> `results/np_nic_sweep.csv`, `results/np_phases.csv`, `results/np_console.txt`.
 - NIC result: 0.5x changes nothing (halo uses one dimension at a time); 0.25x slows everything 6-20% but the best setting stays full power, so no power saving appears. At equal speed to a fixed optical torus with adaptive rates (O0-R), P2 cuts the laser 9-75%.
 - Phase result: alternating X<->Z halo, steering every phase (1 us retune) is 5.2% faster than any single setting (5.6% at NIC 0.25x); X<->FFT 1.4-2.9%. 10 us retunes keep most of the gain.
+- Optical bypass (`power/bypass.py` -> `results/bp_bypass.csv`): express lightpaths past intermediate nodes; loss per node passed swept 0.25-2 dB. Steering saves 7-22% of the laser (FFT pencil) and 14-70% (all-to-all); without steering the laser rises to 3.3 W, with steering it stays at 0.97 W.

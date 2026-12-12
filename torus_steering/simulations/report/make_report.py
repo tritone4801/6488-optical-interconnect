@@ -472,6 +472,26 @@ for pair in PAIR_LAB:
             ph_rows.append([PAIR_LAB[pair], REG_LAB[g], {"P2": "P2 (steer once per job)"}.get(d, d.replace("P2-fast", "P2 steer every phase,").replace("us", " &mu;s")),
                             r["bandwidth_xyz_Gbps"], f"{100 * (float(r['cycle_time_us']) / best - 1):.1f}%", f"{float(r['laser_W']):.3f}", f"{float(r['node_W']):.2f}"])
 
+# ---------------- torus with optical bypass (results/bp_bypass.csv) ----------------
+bp = list(csv.DictReader(open(os.path.join(RES, "bp_bypass.csv"))))
+BP = {(r["traffic"], float(r["L_pass_dB"])): r for r in bp}
+BP_LP = sorted({float(r["L_pass_dB"]) for r in bp if r["traffic"] != "neighbours"})
+bp_nb = float(BP[("neighbours", 0.0)]["laser_nosteer_W"])
+def bpv(tr, lp, k): return float(BP[(tr, lp)][k])
+def bp_panel(tr, title):
+    return grouped_bars([f"{lp:g} dB" for lp in BP_LP], ["nost", "st"],
+        [[bpv(tr, lp, "laser_nosteer_W"), bpv(tr, lp, "laser_steer_W")] for lp in BP_LP],
+        f"{title}: laser (W per node)", w=360, h=290, dec=2, ymax=3.6, refs=[(bp_nb, "")],
+        legend_items=[("No steering", COL["nost"], "box"), ("Steering", COL["st"], "box"), ("Torus, no bypass", "#555", "dash")])
+figs["bp_pencil"] = bp_panel("pencil", "FFT pencil")
+figs["bp_a2a"] = bp_panel("all-to-all", "All-to-all")
+bp_rows = [[{"neighbours": "Neighbours only (no bypass)", "pencil": "FFT pencil transpose", "all-to-all": "All-to-all"}[r["traffic"]],
+            r["hops"], f'{float(r["L_pass_dB"]):g}', f'{float(r["path_spread_dB"]):g}',
+            f'{float(r["laser_nosteer_W"]):.2f} &rarr; {float(r["laser_steer_W"]):.2f} W ({float(r["laser_saving_pct"]):.0f}%)',
+            f'{float(r["node_nosteer_W"]):.2f} &rarr; {float(r["node_steer_W"]):.2f} W ({float(r["node_saving_pct"]):.1f}%)'] for r in bp]
+bp_max = bpv("all-to-all", 2.0, "laser_saving_pct")
+bp_mid = bpv("all-to-all", 1.0, "laser_saving_pct")
+
 # ---------------- tables ----------------
 usage_rows = []
 _u = list(csv.DictReader(open(os.path.join(RES, "rs_line_usage.csv"))))
@@ -559,6 +579,7 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 <li><b>Without an OCS, steering is what makes bandwidth reconfigurable.</b> A fixed optical torus (O0) cannot move bandwidth between directions. Steering lines between directions (P2) gives the same speed-up an OCS gives (+{ab["P2"]["speed"]:.1f}% on elongated-X halo, +9.1% on elongated-Z) with no extra power, and retunes in microseconds instead of milliseconds.</li>
 <li><b>With an OCS, steering only trims the laser.</b> The OCS already moves bandwidth, so steering (P1 vs. O-B) does not change speed. It lowers the laser by pairing strong lines with lossy fibers: {st_sav[0]:.0f}% at Urata's measured 0.14 dB loss spread, rising to {st_sav[3]:.0f}% at 1.5 dB. When links can run at mixed rates (here: 5% slowdown allowed), steering puts the weak lines on the slow links and saves {st_sav[4]:.0f}%.</li>
 <li><b>Most of the node-power differences are not caused by steering.</b> P2 uses 11.3 W per node vs. 30.5 W for the OCS designs because it has no OCS (19 W), not because of its laser: its laser is the same as the fixed optical torus. Steering is what lets it drop the OCS without losing speed.</li>
+<li><b>Steering saves the most power when path losses differ.</b> In a torus with optical bypass (express lightpaths past intermediate nodes), steering strong lines onto the long paths saves 14&ndash;70% of the laser for all-to-all traffic, depending on the loss per bypassed node (Section 8.3). This benefit comes from the comb itself, not from removing a switch.</li>
 <li><b>Traffic that changes during the job favours microsecond steering.</b> Retuning at every phase is 1&ndash;6% faster than any fixed setting; an OCS is too slow to do this. A slower NIC did not create room to save laser power (Section 8).</li>
 <li><b>The laser is a small part of the node.</b> It is ~1 W out of 11&ndash;31 W (the router is 10 W), so laser savings change node power by only a few percent. Steering's main value is functional: fast, OCS-free bandwidth reconfiguration.</li>
 <li><b>Speed gains need uneven traffic.</b> Elongated halos gain 9.1%; cubic halo and FFT gain nothing in any design.</li>
@@ -667,10 +688,24 @@ With fewer, fuller fibers (e.g. 6&ndash;12 ports per node, with many comb lines 
 <figure>{figs["ph_time_fft"]}<figcaption><b>Figure 13.</b> X-heavy halo &harr; FFT. Steering every phase is {ph_gain("net", "halo_elongX+fft3d", "P2"):.1f}% faster than steering once per job and {ph_gain("net", "halo_elongX+fft3d", "E"):.1f}% faster than E. A single setting cannot suit both phases, so with a full NIC the once-per-job optical designs are no faster than E; only steering every phase beats it.</figcaption></figure>
 <div class="box"><b>Result: this is where microsecond steering clearly wins.</b> An OCS needs 10&ndash;20 ms to move fibers, far longer than one phase (~8&ndash;13 ms of SST time, ~0.5&ndash;0.8 ms real), so it cannot follow phase changes. Ring steering can, and gains 1&ndash;6% over the best single setting (any design) at the same laser power and without an OCS. The gain comes from speed, not from lower power.</div>
 
+<h3>8.3 Torus with optical bypass: where steering's power saving is large</h3>
+<p><b>Idea.</b> In the plain torus every link is one short hop, so all paths lose about the same and it barely matters which comb line goes where (4&ndash;5% saving). With <b>optical bypass</b>, a comb line can carry data straight past intermediate nodes to a farther destination (an &ldquo;express&rdquo; lightpath) instead of being received and re-sent by every router on the way. Each node passed costs extra loss (ring through-ports, couplers, connectors), so far destinations get lossy paths and near ones get easy paths. The path losses now differ a lot, which is exactly the case steering is built for.</p>
+<p><b>Model</b> (power only; every case still delivers 32 lines &times; 32 Gb/s per node, so no new SST runs are needed). Each node's 32 lines are split over lightpaths in proportion to how many destinations the traffic has at each distance, using dimension-order routes on the 4&times;4&times;4 torus:</p>
+<ul>
+<li><b>FFT pencil transpose</b> (4 nodes along one dimension): 2 partners at 1 hop, 1 at 2 hops &rarr; 21 lines at 1 hop, 11 at 2 hops.</li>
+<li><b>All-to-all</b> (every node to all 63 others): 6/15/20/15/6/1 destinations at 1&ndash;6 hops &rarr; 3/8/10/8/3/0 lines at 1&ndash;5 hops.</li>
+</ul>
+<p>Path loss = (hops &minus; 1) &times; pass-through loss + small component variation (Urata-shaped, 0.14 dB std). The pass-through loss is not known, so it is swept from 0.25 to 2 dB per node. <b>No steering:</b> lines are given to paths without regard to their power (averaged over 400 random assignments). <b>Steering:</b> the strongest line goes to the lossiest path.</p>
+<figure><div style="display:flex; gap:4px;"><div style="flex:1">{figs["bp_pencil"]}</div><div style="flex:1">{figs["bp_a2a"]}</div></div><figcaption><b>Figure 14.</b> Laser power per node vs. loss per bypassed node. Dashed: plain torus without bypass ({bp_nb:.2f} W). Without steering the laser grows quickly with path spread (to {bpv("all-to-all", 2.0, "laser_nosteer_W"):.1f} W for all-to-all at 2 dB per node). With steering it stays at {bpv("all-to-all", 2.0, "laser_steer_W"):.2f} W, close to the plain torus (0.95 W with steering), at every loss tested.</figcaption></figure>
+{table(["Traffic", "Hops", "Loss per node passed (dB)", "Path spread (dB)", "Laser: no steering &rarr; steering", "Node: no steering &rarr; steering"], bp_rows, "small")}
+<div class="box"><b>Result: this is the clearest benefit of power steering itself.</b> Steering saves {bpv("pencil", 0.25, "laser_saving_pct"):.0f}&ndash;{bpv("pencil", 2.0, "laser_saving_pct"):.0f}% of the laser for the FFT pencil and {bpv("all-to-all", 0.25, "laser_saving_pct"):.0f}&ndash;{bp_max:.0f}% for all-to-all ({bp_mid:.0f}% at 1 dB per node). <b>Why it works:</b> the comb's lines differ by 16.6 dB (15.9 to &minus;0.7 dBm), and the weakest line sets the pump. Steering gives the long, lossy paths to the strong lines, which have power to spare, and keeps the weakest lines on 1-hop paths, so the pump does not have to rise. Without steering, a weak line sooner or later lands on a long path and the whole pump must go up to serve it. This benefit comes from the comb's uneven line powers, not from removing a switch. At 2 dB per node it also saves {bpv("all-to-all", 2.0, "node_nosteer_W") - bpv("all-to-all", 2.0, "node_steer_W"):.1f} W of node power ({bpv("all-to-all", 2.0, "node_saving_pct"):.0f}%).</div>
+<p><b>Limits of this test.</b> The pass-through loss per node is an assumption (hence the sweep); 0.25&ndash;0.5 dB is plausible for light that stays in fiber/waveguide through a few rings, 1&ndash;2 dB if it couples on and off a chip at each node. Only the laser is modelled: the speed benefit of bypass (skipping routers) and the extra rings needed to add/drop and pass lines are not. Steering assumes tunable rings can put any line on any lightpath, as in P2.</p>
+
 <h2>9. Conclusions</h2>
 <ul>
 <li><b>Steering's main benefit is functional.</b> Without an OCS, steering comb lines between directions is what makes the torus reconfigurable: +9.1% on uneven traffic at no extra power, retuning in microseconds. This lets a design drop the OCS (19 W per node at Palomar's rating) without losing the speed-up.</li>
 <li><b>Steering's direct laser saving is small at today's numbers</b> (4% with Urata's very uniform OCS and every line at full rate). It grows with path-loss differences (up to 43% at 1.5 dB spread) and with rate mixing (12% at 5% slowdown; 31&ndash;50% with every comb line in use, Appendix A).</li>
+<li><b>Steering pays off most when path losses differ</b> (Section 8.3): with optical bypass, all-to-all traffic needs 1&ndash;5-hop lightpaths, and steering saves 14&ndash;70% of the laser (up to 17% of node power) by giving the long paths to the strong comb lines. This is the strongest case for power steering itself.</li>
 <li><b>A slow NIC did not create a power saving</b> (Section 8.1): bursty halo traffic keeps the active links busy. Held to the same speed as a fixed optical torus, steering cuts its laser by up to 75% on uneven traffic.</li>
 <li><b>Laser savings barely move node power</b>, because the laser is ~1 W of an 11&ndash;31 W node. They would matter more if router or link electronics shrink.</li>
 <li><b>OCS-based designs</b> cost about twice the node power of electrical at Palomar's per-port rating; the OCS would need ~0.16&ndash;0.23 W/port to break even, and its 10&ndash;20 ms reconfiguration needs 200&ndash;490 iterations to pay back.</li>
@@ -708,6 +743,7 @@ With fewer, fuller fibers (e.g. 6&ndash;12 ports per node, with many comb lines 
 {table(["Comb case", "Workload", "Design", "B x/y/z (Gb/s)", "Time", "Laser", "Node", "mJ/iter", "Feasible"], full_rows, "small")}
 <h3>Files</h3>
 {table(["File", "Contents"], [
+ ["results/bp_bypass.csv", "Torus with optical bypass: laser with/without steering vs. pass-through loss (power/bypass.py)"],
  ["results/sst_nic_grid.csv", "SST: bandwidth grid &times; 4 workloads at NIC 0.25/0.5/0.75&times; link total (11,760 runs; sst/nic_sweep.sh)"],
  ["results/np_nic_sweep.csv, results/np_phases.csv", "Designs per NIC ratio; two-phase jobs (power/nic_phase.py)"],
  ["results/sst_fiber_split_sweep.csv", "SST: 55 fiber splits &times; 4 workloads"],
