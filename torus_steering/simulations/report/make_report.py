@@ -10,7 +10,7 @@ import rate_steering as rs
 
 # ---------------- colours (reference categorical palette, fixed order; colour follows the design) ----------------
 COL = {"E": "#257de0", "O-A": "#f47230", "O-B": "#00b894", "P1": "#f2a600", "P2": "#ee7fac", "O0": "#6a4ce2"}
-COL.update({"sym": "#1757ac", "asym": "#84b9f3", "nost": "#9a9a9a", "st": "#d6336c"})
+COL.update({"sym": "#1757ac", "asym": "#84b9f3", "nost": "#9a9a9a", "st": "#d6336c", "O0-R": "#ec4647", "P2f": "#8a1c46"})
 INK, INK2, GRID, SURF = "#191919", "#666666", "#e6e6e6", "#ffffff"
 RAMP = {"hi": "#1757ac", "mid": "#338ced", "lo": "#84b9f3", "none": "#c8c8c8"}
 DNAME = {"E": "E: electrical", "O-A": "O-A: OCS, conventional", "O-B": "O-B: OCS, rates adapt",
@@ -410,6 +410,68 @@ figs["steer"] = grouped_bars(st_groups, ["nost", "st"], st_vals, "Laser power (W
                                            ("P1: same OCS and bandwidth, with steering", COL["st"], "box")])
 st_sav = [100 * (1 - b / a) for a, b in st_vals]
 
+# ---------------- NIC-bound study and phase-changing traffic (results/np_*.csv) ----------------
+REG_ORDER = ["net", "0.75", "0.5", "0.25"]
+REG_LAB = {"net": "NIC = links", "0.75": "NIC 0.75x", "0.5": "NIC 0.5x", "0.25": "NIC 0.25x"}
+npn = [r for r in csv.DictReader(open(os.path.join(RES, "np_nic_sweep.csv"))) if r["nic"] != "ref"]
+regs = [g for g in REG_ORDER if any(r["nic"] in (g, str(float(g)) if g != "net" else "net") for r in npn)]
+def nkey(g): return "net" if g == "net" else str(float(g))
+NP = {(r["nic"], r["workload"], r["design"]): r for r in npn}
+def npv(g, w, d, k): return float(NP[(nkey(g), w, d)][k])
+# speed-up of P2 over E per regime (elongated halos)
+figs["nic_speed"] = grouped_bars([REG_LAB[g] for g in regs], ["sym", "asym"],
+    [[100 * (1 - npv(g, w, "P2", "time_us") / npv(g, w, "E", "time_us")) for w in ("halo_elongX", "halo_elongZ")] for g in regs],
+    "P2 run-time reduction vs. E (%)", dec=1, h=280, ymax=18,
+    legend_items=[("Halo elong. X", COL["sym"], "box"), ("Halo elong. Z", COL["asym"], "box")])
+def mean_laser(g, d): return st_mean([npv(g, w, d, "laser_W") for w in rs.WORKLOADS])
+def st_mean(x): return sum(x) / len(x)
+figs["nic_noocs"] = grouped_bars([f"{WL[w]}, {REG_LAB[g]}" for w in ("halo_elongZ", "fft3d") for g in ("net", "0.25")], ["nost", "st"],
+    [[npv(g, w, "O0-R", "laser_W"), npv(g, w, "P2@O0-R", "laser_W")] for w in ("halo_elongZ", "fft3d") for g in ("net", "0.25")], "Laser power (W per node)", w=720, h=280, dec=2, ymax=1.2,
+    legend_items=[("O0-R: no steering", COL["nost"], "box"), ("P2: steering, same speed", COL["st"], "box")])
+figs["nic_ocs"] = grouped_bars([REG_LAB[g] for g in regs], ["nost", "st"],
+    [[mean_laser(g, "O-B"), mean_laser(g, "P1")] for g in regs], "Laser power (W per node)", w=360, h=270, dec=2, ymax=1.4,
+    legend_items=[("O-B: no steering", COL["nost"], "box"), ("P1: steering", COL["st"], "box")])
+nic_sav = {g: (100 * (1 - mean_laser(g, "P2@O0-R") / mean_laser(g, "O0-R")), 100 * (1 - mean_laser(g, "P1") / mean_laser(g, "O-B"))) for g in regs}
+nic_rows = []
+for g in regs:
+    for w in rs.WORKLOADS:
+        o, q, b_, p1 = (npv(g, w, d, "laser_W") for d in ("O0-R", "P2@O0-R", "O-B", "P1"))
+        nic_rows.append([REG_LAB[g], WL[w], f"{100 * (npv(g, w, 'P2', 'time_vs_fastest') - 1):.1f}% / {100 * (npv(g, w, 'O0-R', 'time_vs_fastest') - 1):.1f}% / {100 * (npv(g, w, 'E', 'time_vs_fastest') - 1):.1f}%",
+                         f"{o:.2f} &rarr; {q:.2f} W ({100 * (1 - q / o):.0f}%)", f"{b_:.2f} &rarr; {p1:.2f} W ({100 * (1 - p1 / b_):.0f}%)",
+                         f"{npv(g, w, 'E', 'node_W'):.1f} / {npv(g, w, 'P2', 'node_W'):.1f}"])
+
+nph = list(csv.DictReader(open(os.path.join(RES, "np_phases.csv"))))
+PH = {(r["nic"], r["pair"], r["design"]): r for r in nph}
+def phv(g, pair, d, k):
+    r = PH.get((nkey(g), pair, d))
+    return float("nan") if r is None else float(r[k])
+PAIR_LAB = {"halo_elongX+halo_elongZ": "X-heavy &harr; Z-heavy halo", "halo_elongX+fft3d": "X-heavy halo &harr; FFT"}
+PDES = ["E", "O0-R", "P2", "P2-fast 10us"]
+PCOL = {"E": "E", "O0-R": "nost", "P2": "P2", "P2-fast 10us": "P2f"}
+def ph_fig(pair, key):
+    if key == "time":
+        vals = [[100 * (phv(g, pair, d, "cycle_time_us") / min(phv(g, pair, x, "cycle_time_us") for x in PDES + ["O-B", "P1", "P2-fast 1us"]
+                                                                     if not math.isnan(phv(g, pair, x, "cycle_time_us"))) - 1) for d in PDES] for g in regs]
+        return grouped_bars([REG_LAB[g] for g in regs], [PCOL[d] for d in PDES], vals, "Slower than P2 steering every phase, 1 μs (%)", w=720, h=300, dec=1, ymax=16,
+                            legend_items=[("E: electrical", COL["E"], "box"), ("O0-R: fixed optical torus", COL["nost"], "box"),
+                                          ("P2: steer once per job", COL["P2"], "box"), ("P2: steer every phase, 10 μs", COL["P2f"], "box")])
+    vals = [[phv(g, pair, d, "laser_W") for d in PDES[1:]] for g in regs]
+    return grouped_bars([REG_LAB[g] for g in regs], [PCOL[d] for d in PDES[1:]], vals, "Laser power (W per node)", w=360, h=280, dec=2, ymax=1.4,
+                        legend_items="none")
+figs["ph_time"] = ph_fig("halo_elongX+halo_elongZ", "time")
+figs["ph_time_fft"] = ph_fig("halo_elongX+fft3d", "time")
+def ph_gain(g, pair, d, ref="P2-fast 1us"): return 100 * (1 - phv(g, pair, ref, "cycle_time_us") / phv(g, pair, d, "cycle_time_us"))
+ph_rows = []
+for pair in PAIR_LAB:
+    for g in regs:
+        best = min(phv(g, pair, x, "cycle_time_us") for x in ["E", "O-B", "P1", "O0-R", "P2", "P2-fast 1us", "P2-fast 10us"] if not math.isnan(phv(g, pair, x, "cycle_time_us")))
+        for d in ["E", "O-B", "P1", "O0-R", "P2", "P2-fast 1us", "P2-fast 10us"]:
+            r = PH.get((nkey(g), pair, d))
+            if r is None:
+                continue
+            ph_rows.append([PAIR_LAB[pair], REG_LAB[g], {"P2": "P2 (steer once per job)"}.get(d, d.replace("P2-fast", "P2 steer every phase,").replace("us", " &mu;s")),
+                            r["bandwidth_xyz_Gbps"], f"{100 * (float(r['cycle_time_us']) / best - 1):.1f}%", f"{float(r['laser_W']):.3f}", f"{float(r['node_W']):.2f}"])
+
 # ---------------- tables ----------------
 usage_rows = []
 _u = list(csv.DictReader(open(os.path.join(RES, "rs_line_usage.csv"))))
@@ -497,8 +559,9 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 <li><b>Without an OCS, steering is what makes bandwidth reconfigurable.</b> A fixed optical torus (O0) cannot move bandwidth between directions. Steering lines between directions (P2) gives the same speed-up an OCS gives (+{ab["P2"]["speed"]:.1f}% on elongated-X halo, +9.1% on elongated-Z) with no extra power, and retunes in microseconds instead of milliseconds.</li>
 <li><b>With an OCS, steering only trims the laser.</b> The OCS already moves bandwidth, so steering (P1 vs. O-B) does not change speed. It lowers the laser by pairing strong lines with lossy fibers: {st_sav[0]:.0f}% at Urata's measured 0.14 dB loss spread, rising to {st_sav[3]:.0f}% at 1.5 dB. When links can run at mixed rates (here: 5% slowdown allowed), steering puts the weak lines on the slow links and saves {st_sav[4]:.0f}%.</li>
 <li><b>Most of the node-power differences are not caused by steering.</b> P2 uses 11.3 W per node vs. 30.5 W for the OCS designs because it has no OCS (19 W), not because of its laser: its laser is the same as the fixed optical torus. Steering is what lets it drop the OCS without losing speed.</li>
+<li><b>Traffic that changes during the job favours microsecond steering.</b> Retuning at every phase is 1&ndash;6% faster than any fixed setting; an OCS is too slow to do this. A slower NIC did not create room to save laser power (Section 8).</li>
 <li><b>The laser is a small part of the node.</b> It is ~1 W out of 11&ndash;31 W (the router is 10 W), so laser savings change node power by only a few percent. Steering's main value is functional: fast, OCS-free bandwidth reconfiguration.</li>
-<li><b>Speed gains need uneven traffic.</b> Elongated halos gain 7.5&ndash;9%; cubic halo and FFT gain nothing in any design.</li>
+<li><b>Speed gains need uneven traffic.</b> Elongated halos gain 9.1%; cubic halo and FFT gain nothing in any design.</li>
 </ul>
 
 <h2>1. What was compared</h2>
@@ -559,7 +622,7 @@ optical:  P_node = P_router + 140.4 fJ/b &middot; (bits/s) + P_laser + 0.1 W hea
 <ul>
 <li>Uneven traffic (elongated halo) is where reconfiguration pays: the best split follows roughly the square root of the per-dimension traffic, because Ember's Halo3D exchanges one dimension after another.</li>
 <li>For cubic halo and FFT the uniform split is already best, so no design can beat E.</li>
-<li>P1/P2 trail O-A on elongated X (7.5% vs. 9.1%) only because the bandwidth grid moves in 32 Gb/s steps and cannot form O-A's exact 256/128/128 split.</li>
+<li>O-B, P1 and P2 reach the same settings as O-A on the elongated halos (256/128/128 and 128/128/256 Gb/s), so all reconfigurable designs gain the same 9.1%.</li>
 </ul>
 
 <h2>5. Steering and laser power</h2>
@@ -584,18 +647,34 @@ With fewer, fuller fibers (e.g. 6&ndash;12 ports per node, with many comb lines 
 <h2>7. Reconfiguration and OCS power</h2>
 <h3>7.1 How long can reconfiguration take?</h3>
 <p>O-A, O-B and P1 change bandwidth by moving fibers in the OCS (MEMS mirrors, 0.1&ndash;20 ms). P2 has no OCS: it changes bandwidth by thermally retuning ring filters so that comb lines drop on different directions, which takes microseconds (1&ndash;100 &mu;s modelled).</p>
-<figure>{figs["d2"]}<figcaption><b>Figure 8.</b> Iterations a configuration must be held to repay one reconfiguration, vs. E, on elongated-X halo (log&ndash;log; values below 1 mean it pays back within the first iteration). In run time, O-A saves 49 &mu;s per iteration, so a 10 ms OCS reconfiguration needs 202 iterations and 20 ms needs 405; O-B/P1 save 41 &mu;s (245 / 490 iterations). P2 saves the same 41 &mu;s but retunes in 1&ndash;100 &mu;s, so it pays back after 0.02&ndash;2.5 iterations: it can reconfigure for every communication phase. Cubic halo and FFT gain no speed, so they never pay back in time.</figcaption></figure>
+<figure>{figs["d2"]}<figcaption><b>Figure 8.</b> Iterations a configuration must be held to repay one reconfiguration, vs. E, on elongated-X halo (log&ndash;log; values below 1 mean it pays back within the first iteration). In run time, O-A saves 49 &mu;s per iteration, so a 10 ms OCS reconfiguration needs 202 iterations and 20 ms needs 405 (the same for O-B and P1). P2 saves the same 49 &mu;s but retunes in 1&ndash;100 &mu;s, so it pays back after 0.02&ndash;2 iterations: it can reconfigure for every communication phase. Cubic halo and FFT gain no speed, so they never pay back in time.</figcaption></figure>
 <p>Caveat: steering between rates can also require a different pump power. The model assumes the pump can be changed as fast as the rings; if the comb needs time to restabilise after a pump change, rate changes would be slower than line moves at a fixed pump.</p>
 <h3>7.2 How much power may an OCS port use?</h3>
-<figure>{figs["d1"]}<figcaption><b>Figure 9.</b> Node power of P1 vs. OCS power per port (elongated-X halo). P1 matches E's node power at 0.164 W/port with 24 ports per node, or 0.328 W/port if only 12 ports are switched. On energy per iteration (which credits the speed-up) the limits are 0.22 / 0.44 W/port. Palomar's rating, 0.79 W/port, is 2&ndash;5&times; too high. O-A and O-B give the same limits within 0.01 W.</figcaption></figure>
+<figure>{figs["d1"]}<figcaption><b>Figure 9.</b> Node power of P1 vs. OCS power per port (elongated-X halo). P1 matches E's node power at 0.164 W/port with 24 ports per node, or 0.328 W/port if only 12 ports are switched. On energy per iteration (which credits the speed-up) the limits are 0.23 / 0.46 W/port. Palomar's rating, 0.79 W/port, is 2&ndash;5&times; too high. O-A and O-B give the same limits within 0.01 W.</figcaption></figure>
 
-<h2>8. Conclusions</h2>
+<h2>8. Two follow-up tests</h2>
+<p>Both tests use a fixed optical torus with adaptive rates, <b>O0-R</b>, as the &ldquo;no steering&rdquo; reference: each direction keeps its own fixed block of comb lines (6/6/5/5/5/5) but links may lower their rate. It is the fairest version of O0, because it is allowed every power saving except moving lines between directions.</p>
+<h3>8.1 Does a narrow NIC leave room to save power?</h3>
+<p><b>Idea.</b> If the NIC (the &ldquo;on-ramp&rdquo;) is slower than the links, the links sit partly idle, so steering could run them at lower rates and lower laser power without slowing the job. <b>Test.</b> The full SST bandwidth grid was rerun with the NIC limited to 0.75, 0.5 and 0.25 of the node's total link bandwidth (11,760 runs).</p>
+<figure>{figs["nic_speed"]}<figcaption><b>Figure 10.</b> P2's run-time reduction vs. E as the NIC narrows. Halving the NIC changes nothing: Ember's halo sends along one dimension at a time, so the NIC only feeds two of the six links at once. At 0.25&times; every design slows by 6&ndash;20%, but steering still pays: P2 gains {100 * (1 - npv("0.25", "halo_elongX", "P2", "time_us") / npv("0.25", "halo_elongX", "E", "time_us")):.0f}% / {100 * (1 - npv("0.25", "halo_elongZ", "P2", "time_us") / npv("0.25", "halo_elongZ", "E", "time_us")):.0f}% on the elongated halos.</figcaption></figure>
+<div class="box"><b>Result: the expected power saving did not appear.</b> Even at 0.25&times;, the fastest setting is still the full-power one for every design (P2 stays at 0.996 W laser, O-B/P1 at 1.21/1.16 W). The traffic is bursty: while one dimension is active its links are still the bottleneck, even though the NIC is slow on average. A narrow NIC therefore slows the job without creating idle link capacity that steering could turn into power savings. Workloads that keep all six directions busy at once would be needed to test the idea properly.</div>
+<p><b>What does show a power saving: steering held to the same speed.</b> If P2 only has to match the run time of the fixed torus (O0-R) instead of beating it, it can reach that speed with much weaker lines, because it moves lines to the direction that needs them:</p>
+<figure>{figs["nic_noocs"]}<figcaption><b>Figure 11.</b> Laser power at equal run time (within 2%): O0-R (no steering) vs. P2 held to O0-R's speed. On elongated-Z halo steering cuts the laser by {100 * (1 - npv("net", "halo_elongZ", "P2@O0-R", "laser_W") / npv("net", "halo_elongZ", "O0-R", "laser_W")):.0f}% with a full NIC and {100 * (1 - npv("0.25", "halo_elongZ", "P2@O0-R", "laser_W") / npv("0.25", "halo_elongZ", "O0-R", "laser_W")):.0f}% at 0.25&times;; on FFT by {100 * (1 - npv("net", "fft3d", "P2@O0-R", "laser_W") / npv("net", "fft3d", "O0-R", "laser_W")):.0f}%. With a full NIC on elongated-X halo, O0-R's six-line blocks already favour X, so there steering buys speed (5%) rather than power; at 0.25&times; it cuts the laser by 75% (table). Node power falls by at most 0.8 W (7%).</figcaption></figure>
+{table(["NIC", "Workload", "Slower than fastest: P2 / O0-R / E", "Laser, no OCS: O0-R &rarr; P2 at same speed", "Laser, with OCS: O-B &rarr; P1", "Node W: E / P2"], nic_rows, "small")}
+<h3>8.2 Traffic that changes during the job</h3>
+<p><b>Test.</b> A job alternates between two communication phases (4 runs each): X-heavy halo &harr; Z-heavy halo, and X-heavy halo &harr; FFT. Designs that reconfigure in milliseconds (OCS) or not at all must pick one setting for the whole job. P2 can either do the same (&ldquo;steer once per job&rdquo;) or retune its rings at every phase change, paying 1 or 10 &mu;s per retune. The pump is held at the highest level either phase needs, so the laser power does not change.</p>
+<figure>{figs["ph_time"]}<figcaption><b>Figure 12.</b> X-heavy &harr; Z-heavy halo: how much slower each design is than P2 steering every phase with 1 &mu;s retuning. Steering every phase is {ph_gain("net", "halo_elongX+halo_elongZ", "P2"):.1f}% faster than steering once per job, {ph_gain("net", "halo_elongX+halo_elongZ", "O0-R"):.1f}% faster than the fixed optical torus and {ph_gain("net", "halo_elongX+halo_elongZ", "E"):.1f}% faster than E (full NIC; {ph_gain("0.25", "halo_elongX+halo_elongZ", "P2"):.1f}% / {ph_gain("0.25", "halo_elongX+halo_elongZ", "O0-R"):.1f}% / {ph_gain("0.25", "halo_elongX+halo_elongZ", "E"):.1f}% at 0.25&times;). With 10 &mu;s retunes it keeps most of this lead. The OCS designs (O-B, P1) match &ldquo;steer once per job&rdquo;, at 19 W more node power.</figcaption></figure>
+<figure>{figs["ph_time_fft"]}<figcaption><b>Figure 13.</b> X-heavy halo &harr; FFT. Steering every phase is {ph_gain("net", "halo_elongX+fft3d", "P2"):.1f}% faster than steering once per job and {ph_gain("net", "halo_elongX+fft3d", "E"):.1f}% faster than E. A single setting cannot suit both phases, so with a full NIC the once-per-job optical designs are no faster than E; only steering every phase beats it.</figcaption></figure>
+<div class="box"><b>Result: this is where microsecond steering clearly wins.</b> An OCS needs 10&ndash;20 ms to move fibers, far longer than one phase (~8&ndash;13 ms of SST time, ~0.5&ndash;0.8 ms real), so it cannot follow phase changes. Ring steering can, and gains 1&ndash;6% over the best single setting (any design) at the same laser power and without an OCS. The gain comes from speed, not from lower power.</div>
+
+<h2>9. Conclusions</h2>
 <ul>
-<li><b>Steering's main benefit is functional.</b> Without an OCS, steering comb lines between directions is what makes the torus reconfigurable: +7.5&ndash;9% on uneven traffic at no extra power, retuning in microseconds. This lets a design drop the OCS (19 W per node at Palomar's rating) without losing the speed-up.</li>
+<li><b>Steering's main benefit is functional.</b> Without an OCS, steering comb lines between directions is what makes the torus reconfigurable: +9.1% on uneven traffic at no extra power, retuning in microseconds. This lets a design drop the OCS (19 W per node at Palomar's rating) without losing the speed-up.</li>
 <li><b>Steering's direct laser saving is small at today's numbers</b> (4% with Urata's very uniform OCS and every line at full rate). It grows with path-loss differences (up to 43% at 1.5 dB spread) and with rate mixing (12% at 5% slowdown; 31&ndash;50% with every comb line in use, Appendix A).</li>
+<li><b>A slow NIC did not create a power saving</b> (Section 8.1): bursty halo traffic keeps the active links busy. Held to the same speed as a fixed optical torus, steering cuts its laser by up to 75% on uneven traffic.</li>
 <li><b>Laser savings barely move node power</b>, because the laser is ~1 W of an 11&ndash;31 W node. They would matter more if router or link electronics shrink.</li>
-<li><b>OCS-based designs</b> cost about twice the node power of electrical at Palomar's per-port rating; the OCS would need ~0.16&ndash;0.22 W/port to break even, and its 10&ndash;20 ms reconfiguration needs 200&ndash;490 iterations to pay back.</li>
-<li><b>Speed gains need uneven traffic</b>; symmetric workloads (cubic halo, FFT) gain nothing in any design. Traffic whose pattern changes during a job is where microsecond steering should beat an OCS (not yet tested).</li>
+<li><b>OCS-based designs</b> cost about twice the node power of electrical at Palomar's per-port rating; the OCS would need ~0.16&ndash;0.23 W/port to break even, and its 10&ndash;20 ms reconfiguration needs 200&ndash;490 iterations to pay back.</li>
+<li><b>Speed gains need uneven traffic</b>; symmetric workloads (cubic halo, FFT) gain nothing in any design. When the pattern changes during a job, steering every phase (1&ndash;10 &mu;s retunes) is 1&ndash;6% faster than any single setting, which an OCS cannot match (Section 8.2).</li>
 </ul>
 <h3>Assumptions and caveats</h3>
 <ul>
@@ -629,6 +708,8 @@ With fewer, fuller fibers (e.g. 6&ndash;12 ports per node, with many comb lines 
 {table(["Comb case", "Workload", "Design", "B x/y/z (Gb/s)", "Time", "Laser", "Node", "mJ/iter", "Feasible"], full_rows, "small")}
 <h3>Files</h3>
 {table(["File", "Contents"], [
+ ["results/sst_nic_grid.csv", "SST: bandwidth grid &times; 4 workloads at NIC 0.25/0.5/0.75&times; link total (11,760 runs; sst/nic_sweep.sh)"],
+ ["results/np_nic_sweep.csv, results/np_phases.csv", "Designs per NIC ratio; two-phase jobs (power/nic_phase.py)"],
  ["results/sst_fiber_split_sweep.csv", "SST: 55 fiber splits &times; 4 workloads"],
  ["results/sst_bw_grid.csv", "SST: 1000 bandwidth settings &times; 4 workloads"],
  ["results/rs_main.csv", "All designs &times; comb cases &times; workloads (appendix table)"],

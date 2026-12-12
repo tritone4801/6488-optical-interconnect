@@ -282,8 +282,8 @@ def evaluate(case, w, grid, fib, tol=TOL, slope=None, spread=1.0, n_mc=N_MC, see
                     continue
                 lw = laser_w(p0, g)
                 npw = node_power(d, lw, res[1], res[2])
-                if best is None or npw < best[3]:
-                    best = (bw, t, lw, npw)
+                if best is None or npw < best[3] - 1e-9 or (abs(npw - best[3]) <= 1e-9 and t < best[1]):
+                    best = (bw, t, lw, npw)          # equal power -> prefer the faster setting
             acc[d].append(best)
     for d, lst in acc.items():
         good = [x for x in lst if x is not None]

@@ -1,0 +1,57 @@
+nic,pair,design,bandwidth_xyz_Gbps,cycle_time_us,laser_W,node_W
+net,halo_elongX+halo_elongZ,E,171/171/171,17397,0,15.427
+net,halo_elongX+halo_elongZ,O-B,192/128/192,16873,1.2094,30.55
+net,halo_elongX+halo_elongZ,P1,192/128/192,16873,1.1596,30.501
+net,halo_elongX+halo_elongZ,O0-R,192/160/160,17292,0.99625,11.278
+net,halo_elongX+halo_elongZ,P2,192/128/192,16873,0.99625,11.278
+net,halo_elongX+halo_elongZ,P2-fast 1us,224/128/160 | 128/128/256,15993,0.99625,11.278
+net,halo_elongX+halo_elongZ,P2-fast 10us,224/128/160 | 128/128/256,16281,0.99625,11.278
+net,halo_elongX+fft3d,E,171/171/171,25464,0,15.427
+net,halo_elongX+fft3d,O-B,192/160/160,25853,1.2094,30.55
+net,halo_elongX+fft3d,P1,192/160/160,25853,1.1596,30.501
+net,halo_elongX+fft3d,O0-R,192/160/160,25853,0.99625,11.278
+net,halo_elongX+fft3d,P2,192/160/160,25853,0.99625,11.278
+net,halo_elongX+fft3d,P2-fast 1us,256/96/160 | 160/192/160,25116,0.99625,11.278
+net,halo_elongX+fft3d,P2-fast 10us,256/96/160 | 160/192/160,25404,0.99625,11.278
+0.75,halo_elongX+halo_elongZ,E,171/171/171,17403,0,15.427
+0.75,halo_elongX+halo_elongZ,O-B,192/128/192,16875,1.2094,30.55
+0.75,halo_elongX+halo_elongZ,P1,192/128/192,16875,1.1596,30.501
+0.75,halo_elongX+halo_elongZ,O0-R,192/160/160,17294,0.99625,11.278
+0.75,halo_elongX+halo_elongZ,P2,192/128/192,16875,0.99625,11.278
+0.75,halo_elongX+halo_elongZ,P2-fast 1us,224/128/160 | 128/128/256,15996,0.99625,11.278
+0.75,halo_elongX+halo_elongZ,P2-fast 10us,224/128/160 | 128/128/256,16284,0.99625,11.278
+0.75,halo_elongX+fft3d,E,171/171/171,25696,0,15.427
+0.75,halo_elongX+fft3d,O-B,160/192/160,25933,1.2094,30.55
+0.75,halo_elongX+fft3d,P1,160/192/160,25933,1.1596,30.501
+0.75,halo_elongX+fft3d,O0-R,192/160/160,26052,0.99625,11.278
+0.75,halo_elongX+fft3d,P2,160/192/160,25933,0.99625,11.278
+0.75,halo_elongX+fft3d,P2-fast 1us,192/160/160 | 160/192/160,25336,0.99625,11.278
+0.75,halo_elongX+fft3d,P2-fast 10us,192/160/160 | 160/192/160,25624,0.99625,11.278
+0.5,halo_elongX+halo_elongZ,E,171/171/171,17405,0,15.427
+0.5,halo_elongX+halo_elongZ,O-B,192/128/192,16881,1.2094,30.55
+0.5,halo_elongX+halo_elongZ,P1,192/128/192,16881,1.1596,30.501
+0.5,halo_elongX+halo_elongZ,O0-R,192/160/160,17299,0.99625,11.278
+0.5,halo_elongX+halo_elongZ,P2,192/128/192,16881,0.99625,11.278
+0.5,halo_elongX+halo_elongZ,P2-fast 1us,224/128/160 | 128/128/256,16003,0.99625,11.278
+0.5,halo_elongX+halo_elongZ,P2-fast 10us,224/128/160 | 128/128/256,16291,0.99625,11.278
+0.5,halo_elongX+fft3d,E,171/171/171,26075,0,15.427
+0.5,halo_elongX+fft3d,O-B,160/192/160,25824,1.2094,30.55
+0.5,halo_elongX+fft3d,P1,160/192/160,25824,1.1596,30.501
+0.5,halo_elongX+fft3d,O0-R,192/160/160,26219,0.99625,11.278
+0.5,halo_elongX+fft3d,P2,160/192/160,25824,0.99625,11.278
+0.5,halo_elongX+fft3d,P2-fast 1us,192/160/160 | 160/192/160,25226,0.99625,11.278
+0.5,halo_elongX+fft3d,P2-fast 10us,192/160/160 | 160/192/160,25514,0.99625,11.278
+0.25,halo_elongX+halo_elongZ,E,160/160/160,20800,0,15.088
+0.25,halo_elongX+halo_elongZ,O-B,128/128/256,19466,1.2094,30.55
+0.25,halo_elongX+halo_elongZ,P1,128/128/256,19466,1.1596,30.501
+0.25,halo_elongX+halo_elongZ,O0-R,160/160/160,20800,0.49816,10.77
+0.25,halo_elongX+halo_elongZ,P2,128/128/256,19466,0.99625,11.278
+0.25,halo_elongX+halo_elongZ,P2-fast 1us,256/96/160 | 128/128/256,18377,0.99625,11.278
+0.25,halo_elongX+halo_elongZ,P2-fast 10us,256/96/160 | 128/128/256,18665,0.99625,11.278
+0.25,halo_elongX+fft3d,E,171/171/171,28359,0,15.427
+0.25,halo_elongX+fft3d,O-B,160/192/160,28275,1.2094,30.55
+0.25,halo_elongX+fft3d,P1,160/192/160,28275,1.1596,30.501
+0.25,halo_elongX+fft3d,O0-R,160/160/160,29115,0.49816,10.77
+0.25,halo_elongX+fft3d,P2,160/192/160,28275,0.99625,11.278
+0.25,halo_elongX+fft3d,P2-fast 1us,256/96/128 | 160/192/160,27708,0.99625,11.278
+0.25,halo_elongX+fft3d,P2-fast 10us,256/96/128 | 160/192/160,27996,0.99625,11.278

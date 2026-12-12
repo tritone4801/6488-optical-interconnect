@@ -189,3 +189,10 @@ Report: `E6488 Simulation Results.pdf` (11 pages, figures + explanations), rebui
 Line usage (`results/rs_line_usage.csv`): P1/P2 run all 32 lines at 32G in the main case; with all lines,
 31x32G + 1x16G + 2x8G (300 GHz, 2 unused) and 39x24G + 3x16G + 5x8G (200 GHz, 5 unused). Both all-line
 cases use 8 Gb/s lines, so their savings depend on the 8G assumption.
+
+## Run 3 (2026-12-12): NIC bottleneck and phase-changing traffic
+- Tie-break fix in `power/rate_steering.py` (equal power -> faster setting): P1/P2 now match O-A's 9.1% on elongated halos; OCS payback 202/405 iterations at 10/20 ms; P2 0.02-2 iterations.
+- `sst/nic_sweep.sh`: full bandwidth grid at NIC = 0.75/0.5/0.25 x link total (11,760 SST runs) -> `results/sst_nic_grid.csv`.
+- `power/nic_phase.py` -> `results/np_nic_sweep.csv`, `results/np_phases.csv`, `results/np_console.txt`.
+- NIC result: 0.5x changes nothing (halo uses one dimension at a time); 0.25x slows everything 6-20% but the best setting stays full power, so no power saving appears. At equal speed to a fixed optical torus with adaptive rates (O0-R), P2 cuts the laser 9-75%.
+- Phase result: alternating X<->Z halo, steering every phase (1 us retune) is 5.2% faster than any single setting (5.6% at NIC 0.25x); X<->FFT 1.4-2.9%. 10 us retunes keep most of the gain.

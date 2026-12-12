@@ -1,0 +1,157 @@
+conventional lasers: O-A 1.209 W, O0 0.996 W
+
+=== Part 1: NIC sweep (single workloads) ===
+net   halo_cubic   E          171/171/171 time   1238.4 (x1.000) laser 0.000 node 15.43
+net   halo_cubic   O-B        192/160/160 time   1245.1 (x1.005) laser 1.209 node 30.55
+net   halo_cubic   P1         192/160/160 time   1245.1 (x1.005) laser 1.160 node 30.50
+net   halo_cubic   O0-R       192/160/160 time   1245.1 (x1.005) laser 0.996 node 11.28
+net   halo_cubic   P2         192/160/160 time   1245.1 (x1.005) laser 0.996 node 11.28
+net   halo_cubic   P2@O0-R      192/160/160 time   1245.1 (x1.005) laser 0.996 node 11.28
+net   halo_elongX  E          171/171/171 time   2182.5 (x1.099) laser 0.000 node 15.43
+net   halo_elongX  O-B        256/128/128 time   1985.0 (x1.000) laser 1.209 node 30.55
+net   halo_elongX  P1         256/128/128 time   1985.0 (x1.000) laser 1.160 node 30.50
+net   halo_elongX  O0-R       192/160/160 time   2090.4 (x1.053) laser 0.996 node 11.28
+net   halo_elongX  P2         256/128/128 time   1985.0 (x1.000) laser 0.996 node 11.28
+net   halo_elongX  P2@O0-R      256/128/128 time   1985.0 (x1.000) laser 0.996 node 11.28
+net   halo_elongZ  E          171/171/171 time   2166.8 (x1.099) laser 0.000 node 15.43
+net   halo_elongZ  O-B        128/128/256 time   1970.8 (x1.000) laser 1.209 node 30.55
+net   halo_elongZ  P1         128/128/256 time   1970.8 (x1.000) laser 1.160 node 30.50
+net   halo_elongZ  O0-R       192/160/160 time   2232.6 (x1.133) laser 0.996 node 11.28
+net   halo_elongZ  P2         128/128/256 time   1970.8 (x1.000) laser 0.996 node 11.28
+net   halo_elongZ  P2@O0-R       128/96/224 time   2214.4 (x1.124) laser 0.249 node 10.51
+net   fft3d        E          171/171/171 time   4183.7 (x1.000) laser 0.000 node 15.43
+net   fft3d        O-B        160/192/160 time   4232.7 (x1.012) laser 1.209 node 30.55
+net   fft3d        P1         160/192/160 time   4232.7 (x1.012) laser 1.160 node 30.50
+net   fft3d        O0-R       160/160/160 time   4375.1 (x1.046) laser 0.498 node 10.77
+net   fft3d        P2         160/192/160 time   4232.7 (x1.012) laser 0.996 node 11.28
+net   fft3d        P2@O0-R      160/160/160 time   4375.1 (x1.046) laser 0.451 node 10.72
+0.75  halo_cubic   E          171/171/171 time   1238.7 (x1.000) laser 0.000 node 15.43
+0.75  halo_cubic   O-B        192/160/160 time   1245.2 (x1.005) laser 1.209 node 30.55
+0.75  halo_cubic   P1         192/160/160 time   1245.2 (x1.005) laser 1.160 node 30.50
+0.75  halo_cubic   O0-R       192/160/160 time   1245.2 (x1.005) laser 0.996 node 11.28
+0.75  halo_cubic   P2         192/160/160 time   1245.2 (x1.005) laser 0.996 node 11.28
+0.75  halo_cubic   P2@O0-R      192/160/160 time   1245.2 (x1.005) laser 0.996 node 11.28
+0.75  halo_elongX  E          171/171/171 time   2183.3 (x1.100) laser 0.000 node 15.43
+0.75  halo_elongX  O-B        256/128/128 time   1985.2 (x1.000) laser 1.209 node 30.55
+0.75  halo_elongX  P1         256/128/128 time   1985.2 (x1.000) laser 1.160 node 30.50
+0.75  halo_elongX  O0-R       192/160/160 time   2090.7 (x1.053) laser 0.996 node 11.28
+0.75  halo_elongX  P2         256/128/128 time   1985.2 (x1.000) laser 0.996 node 11.28
+0.75  halo_elongX  P2@O0-R      256/128/128 time   1985.2 (x1.000) laser 0.996 node 11.28
+0.75  halo_elongZ  E          171/171/171 time   2167.4 (x1.099) laser 0.000 node 15.43
+0.75  halo_elongZ  O-B        128/128/256 time   1971.3 (x1.000) laser 1.209 node 30.55
+0.75  halo_elongZ  P1         128/128/256 time   1971.3 (x1.000) laser 1.160 node 30.50
+0.75  halo_elongZ  O0-R       192/160/160 time   2232.9 (x1.133) laser 0.996 node 11.28
+0.75  halo_elongZ  P2         128/128/256 time   1971.3 (x1.000) laser 0.996 node 11.28
+0.75  halo_elongZ  P2@O0-R       128/96/224 time   2214.6 (x1.123) laser 0.249 node 10.51
+0.75  fft3d        E          171/171/171 time   4240.6 (x1.001) laser 0.000 node 15.43
+0.75  fft3d        O-B        160/192/160 time   4235.2 (x1.000) laser 1.209 node 30.55
+0.75  fft3d        P1         160/192/160 time   4235.2 (x1.000) laser 1.160 node 30.50
+0.75  fft3d        O0-R       160/160/160 time   4394.7 (x1.038) laser 0.498 node 10.77
+0.75  fft3d        P2         160/192/160 time   4235.2 (x1.000) laser 0.996 node 11.28
+0.75  fft3d        P2@O0-R      160/160/160 time   4394.7 (x1.038) laser 0.451 node 10.72
+0.5   halo_cubic   E          171/171/171 time   1239.0 (x1.000) laser 0.000 node 15.43
+0.5   halo_cubic   O-B        192/160/160 time   1245.5 (x1.005) laser 1.209 node 30.55
+0.5   halo_cubic   P1         192/160/160 time   1245.5 (x1.005) laser 1.160 node 30.50
+0.5   halo_cubic   O0-R       192/160/160 time   1245.5 (x1.005) laser 0.996 node 11.28
+0.5   halo_cubic   P2         192/160/160 time   1245.5 (x1.005) laser 0.996 node 11.28
+0.5   halo_cubic   P2@O0-R      192/160/160 time   1245.5 (x1.005) laser 0.996 node 11.28
+0.5   halo_elongX  E          171/171/171 time   2183.2 (x1.099) laser 0.000 node 15.43
+0.5   halo_elongX  O-B        256/128/128 time   1986.2 (x1.000) laser 1.209 node 30.55
+0.5   halo_elongX  P1         256/128/128 time   1986.2 (x1.000) laser 1.160 node 30.50
+0.5   halo_elongX  O0-R       192/160/160 time   2091.3 (x1.053) laser 0.996 node 11.28
+0.5   halo_elongX  P2         256/128/128 time   1986.2 (x1.000) laser 0.996 node 11.28
+0.5   halo_elongX  P2@O0-R      256/128/128 time   1986.2 (x1.000) laser 0.996 node 11.28
+0.5   halo_elongZ  E          171/171/171 time   2168.0 (x1.099) laser 0.000 node 15.43
+0.5   halo_elongZ  O-B        128/128/256 time   1972.5 (x1.000) laser 1.209 node 30.55
+0.5   halo_elongZ  P1         128/128/256 time   1972.5 (x1.000) laser 1.160 node 30.50
+0.5   halo_elongZ  O0-R       192/160/160 time   2233.4 (x1.132) laser 0.996 node 11.28
+0.5   halo_elongZ  P2         128/128/256 time   1972.5 (x1.000) laser 0.996 node 11.28
+0.5   halo_elongZ  P2@O0-R       128/96/224 time   2215.2 (x1.123) laser 0.249 node 10.51
+0.5   fft3d        E          171/171/171 time   4335.6 (x1.030) laser 0.000 node 15.43
+0.5   fft3d        O-B        160/192/160 time   4207.3 (x1.000) laser 1.209 node 30.55
+0.5   fft3d        P1         160/192/160 time   4207.3 (x1.000) laser 1.160 node 30.50
+0.5   fft3d        O0-R       160/160/160 time   4513.7 (x1.073) laser 0.498 node 10.77
+0.5   fft3d        P2         160/192/160 time   4207.3 (x1.000) laser 0.996 node 11.28
+0.5   fft3d        P2@O0-R      128/192/160 time   4474.9 (x1.064) laser 0.451 node 10.72
+0.25  halo_cubic   E          160/160/160 time   1450.3 (x1.055) laser 0.000 node 15.09
+0.25  halo_cubic   O-B        128/128/256 time   1374.2 (x1.000) laser 1.209 node 30.55
+0.25  halo_cubic   P1         128/128/256 time   1374.2 (x1.000) laser 1.160 node 30.50
+0.25  halo_cubic   O0-R       160/160/160 time   1450.3 (x1.055) laser 0.498 node 10.77
+0.25  halo_cubic   P2         128/128/256 time   1374.2 (x1.000) laser 0.996 node 11.28
+0.25  halo_cubic   P2@O0-R      160/160/160 time   1450.3 (x1.055) laser 0.451 node 10.72
+0.25  halo_elongX  E          160/160/160 time   2609.4 (x1.128) laser 0.000 node 15.09
+0.25  halo_elongX  O-B        256/128/128 time   2314.0 (x1.000) laser 1.209 node 30.55
+0.25  halo_elongX  P1         256/128/128 time   2314.0 (x1.000) laser 1.160 node 30.50
+0.25  halo_elongX  O0-R       192/128/160 time   2561.7 (x1.107) laser 0.996 node 11.27
+0.25  halo_elongX  P2         256/128/128 time   2314.0 (x1.000) laser 0.996 node 11.28
+0.25  halo_elongX  P2@O0-R        256/96/96 time   2540.5 (x1.098) laser 0.249 node 10.51
+0.25  halo_elongZ  E          160/160/160 time   2590.6 (x1.184) laser 0.000 node 15.09
+0.25  halo_elongZ  O-B        128/128/256 time   2187.4 (x1.000) laser 1.209 node 30.55
+0.25  halo_elongZ  P1         128/128/256 time   2187.4 (x1.000) laser 1.160 node 30.50
+0.25  halo_elongZ  O0-R       128/160/160 time   2617.0 (x1.196) laser 0.451 node 10.71
+0.25  halo_elongZ  P2         128/128/256 time   2187.4 (x1.000) laser 0.996 node 11.28
+0.25  halo_elongZ  P2@O0-R        96/96/256 time   2449.8 (x1.120) laser 0.249 node 10.51
+0.25  fft3d        E          171/171/171 time   4522.9 (x1.010) laser 0.000 node 15.43
+0.25  fft3d        O-B        160/192/160 time   4476.9 (x1.000) laser 1.209 node 30.55
+0.25  fft3d        P1         160/192/160 time   4476.9 (x1.000) laser 1.160 node 30.50
+0.25  fft3d        O0-R       160/160/160 time   4669.3 (x1.043) laser 0.498 node 10.77
+0.25  fft3d        P2         160/192/160 time   4476.9 (x1.000) laser 0.996 node 11.28
+0.25  fft3d        P2@O0-R      160/160/160 time   4669.3 (x1.043) laser 0.451 node 10.72
+
+=== Part 2: phase-changing traffic ===
+net   halo_elongX+halo_elongZ  E                                     171/171/171 time   17397.0 laser 0.000 node 15.43
+net   halo_elongX+halo_elongZ  O-B                                   192/128/192 time   16873.2 laser 1.209 node 30.55
+net   halo_elongX+halo_elongZ  P1                                    192/128/192 time   16873.2 laser 1.160 node 30.50
+net   halo_elongX+halo_elongZ  O0-R                                  192/160/160 time   17292.3 laser 0.996 node 11.28
+net   halo_elongX+halo_elongZ  P2                                    192/128/192 time   16873.2 laser 0.996 node 11.28
+net   halo_elongX+halo_elongZ  P2-fast 1us             224/128/160 | 128/128/256 time   15992.7 laser 0.996 node 11.28
+net   halo_elongX+halo_elongZ  P2-fast 10us            224/128/160 | 128/128/256 time   16280.7 laser 0.996 node 11.28
+net   halo_elongX+fft3d        E                                     171/171/171 time   25464.5 laser 0.000 node 15.43
+net   halo_elongX+fft3d        O-B                                   192/160/160 time   25852.6 laser 1.209 node 30.55
+net   halo_elongX+fft3d        P1                                    192/160/160 time   25852.6 laser 1.160 node 30.50
+net   halo_elongX+fft3d        O0-R                                  192/160/160 time   25852.6 laser 0.996 node 11.28
+net   halo_elongX+fft3d        P2                                    192/160/160 time   25852.6 laser 0.996 node 11.28
+net   halo_elongX+fft3d        P2-fast 1us              256/96/160 | 160/192/160 time   25115.9 laser 0.996 node 11.28
+net   halo_elongX+fft3d        P2-fast 10us             256/96/160 | 160/192/160 time   25403.9 laser 0.996 node 11.28
+0.75  halo_elongX+halo_elongZ  E                                     171/171/171 time   17402.8 laser 0.000 node 15.43
+0.75  halo_elongX+halo_elongZ  O-B                                   192/128/192 time   16875.2 laser 1.209 node 30.55
+0.75  halo_elongX+halo_elongZ  P1                                    192/128/192 time   16875.2 laser 1.160 node 30.50
+0.75  halo_elongX+halo_elongZ  O0-R                                  192/160/160 time   17294.4 laser 0.996 node 11.28
+0.75  halo_elongX+halo_elongZ  P2                                    192/128/192 time   16875.2 laser 0.996 node 11.28
+0.75  halo_elongX+halo_elongZ  P2-fast 1us             224/128/160 | 128/128/256 time   15995.7 laser 0.996 node 11.28
+0.75  halo_elongX+halo_elongZ  P2-fast 10us            224/128/160 | 128/128/256 time   16283.7 laser 0.996 node 11.28
+0.75  halo_elongX+fft3d        E                                     171/171/171 time   25695.8 laser 0.000 node 15.43
+0.75  halo_elongX+fft3d        O-B                                   160/192/160 time   25933.2 laser 1.209 node 30.55
+0.75  halo_elongX+fft3d        P1                                    160/192/160 time   25933.2 laser 1.160 node 30.50
+0.75  halo_elongX+fft3d        O0-R                                  192/160/160 time   26052.2 laser 0.996 node 11.28
+0.75  halo_elongX+fft3d        P2                                    160/192/160 time   25933.2 laser 0.996 node 11.28
+0.75  halo_elongX+fft3d        P2-fast 1us             192/160/160 | 160/192/160 time   25335.7 laser 0.996 node 11.28
+0.75  halo_elongX+fft3d        P2-fast 10us            192/160/160 | 160/192/160 time   25623.7 laser 0.996 node 11.28
+0.5   halo_elongX+halo_elongZ  E                                     171/171/171 time   17404.9 laser 0.000 node 15.43
+0.5   halo_elongX+halo_elongZ  O-B                                   192/128/192 time   16881.1 laser 1.209 node 30.55
+0.5   halo_elongX+halo_elongZ  P1                                    192/128/192 time   16881.1 laser 1.160 node 30.50
+0.5   halo_elongX+halo_elongZ  O0-R                                  192/160/160 time   17298.9 laser 0.996 node 11.28
+0.5   halo_elongX+halo_elongZ  P2                                    192/128/192 time   16881.1 laser 0.996 node 11.28
+0.5   halo_elongX+halo_elongZ  P2-fast 1us             224/128/160 | 128/128/256 time   16002.9 laser 0.996 node 11.28
+0.5   halo_elongX+halo_elongZ  P2-fast 10us            224/128/160 | 128/128/256 time   16290.9 laser 0.996 node 11.28
+0.5   halo_elongX+fft3d        E                                     171/171/171 time   26075.2 laser 0.000 node 15.43
+0.5   halo_elongX+fft3d        O-B                                   160/192/160 time   25823.8 laser 1.209 node 30.55
+0.5   halo_elongX+fft3d        P1                                    160/192/160 time   25823.8 laser 1.160 node 30.50
+0.5   halo_elongX+fft3d        O0-R                                  192/160/160 time   26218.6 laser 0.996 node 11.28
+0.5   halo_elongX+fft3d        P2                                    160/192/160 time   25823.8 laser 0.996 node 11.28
+0.5   halo_elongX+fft3d        P2-fast 1us             192/160/160 | 160/192/160 time   25226.3 laser 0.996 node 11.28
+0.5   halo_elongX+fft3d        P2-fast 10us            192/160/160 | 160/192/160 time   25514.3 laser 0.996 node 11.28
+0.25  halo_elongX+halo_elongZ  E                                     160/160/160 time   20800.1 laser 0.000 node 15.09
+0.25  halo_elongX+halo_elongZ  O-B                                   128/128/256 time   19465.8 laser 1.209 node 30.55
+0.25  halo_elongX+halo_elongZ  P1                                    128/128/256 time   19465.8 laser 1.160 node 30.50
+0.25  halo_elongX+halo_elongZ  O0-R                                  160/160/160 time   20800.1 laser 0.498 node 10.77
+0.25  halo_elongX+halo_elongZ  P2                                    128/128/256 time   19465.8 laser 0.996 node 11.28
+0.25  halo_elongX+halo_elongZ  P2-fast 1us              256/96/160 | 128/128/256 time   18377.0 laser 0.996 node 11.28
+0.25  halo_elongX+halo_elongZ  P2-fast 10us             256/96/160 | 128/128/256 time   18665.0 laser 0.996 node 11.28
+0.25  halo_elongX+fft3d        E                                     171/171/171 time   28359.3 laser 0.000 node 15.43
+0.25  halo_elongX+fft3d        O-B                                   160/192/160 time   28275.0 laser 1.209 node 30.55
+0.25  halo_elongX+fft3d        P1                                    160/192/160 time   28275.0 laser 1.160 node 30.50
+0.25  halo_elongX+fft3d        O0-R                                  160/160/160 time   29114.8 laser 0.498 node 10.77
+0.25  halo_elongX+fft3d        P2                                    160/192/160 time   28275.0 laser 0.996 node 11.28
+0.25  halo_elongX+fft3d        P2-fast 1us              256/96/128 | 160/192/160 time   27708.2 laser 0.996 node 11.28
+0.25  halo_elongX+fft3d        P2-fast 10us             256/96/128 | 160/192/160 time   27996.2 laser 0.996 node 11.28
