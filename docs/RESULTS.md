@@ -1,5 +1,7 @@
 # Complete-update results and phase boundaries for the three candidates
 
+This earlier study uses CW/DFB light sources. See [the 18 static comb-laser runs](COMB_GA1_RESULTS.md) for the subsequent bandwidth and pump sweeps. The two studies use different network power models.
+
 ## Measurement convention
 
 The sole baseline is GA1 B0. Each update processes 32,768 tokens. The complete readiness time is:
