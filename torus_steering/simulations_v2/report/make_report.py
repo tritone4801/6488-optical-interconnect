@@ -1053,3 +1053,46 @@ subprocess.run(["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", 
                 "--no-pdf-header-footer", f"--user-data-dir={os.path.join(HERE, '.chrome')}",
                 f"--print-to-pdf={pdf}", "file://" + out_html], check=True, capture_output=True)
 print("wrote", pdf)
+
+
+# ---------------- short "main results" document (selected figures, same numbering as the full report) ----------------
+import re as _re
+_figs = {int(m.group(1)): f for f in _re.findall(r"<figure>.*?</figure>", doc, _re.S) for m in [_re.search(r"<b>Figure (\d+)\.</b>", f)] if m}
+_head = doc[:doc.find("<body>") + len("<body>")]
+_spread_rows = [[g, f"{a:.2f} W", f"{b:.2f} W", f"{100 * (1 - b / a):.0f}%"] for g, (a, b) in zip(st_groups, st_vals)]
+_design_2x2 = table(["", "No steering", "With steering (P2 tunable rings)"], [
+    ["<b>Plain torus</b>", "even split, 170.7 Gb/s per direction", "rings move bandwidth between X/Y/Z per job"],
+    ["<b>Express torus</b>", f"express share fixed in hardware at {F2_FIX * 100:.0f}% for every job",
+     "rings pick the express share per job (0&ndash;80%; 0% = plain torus)"]], "small")
+main_doc = _head + f"""
+<h1>E6488: Main Results of Optical Power Steering (v2)</h1>
+<p class="sub">Selected results from &ldquo;E6488 Simulation Results v2&rdquo;. Figure numbers match the full report, which has the method, sources and all other results. Speed from SST (8&times;8&times;8 or 4&times;4&times;4 torus, 1.024 Tb/s per node); power from the calibrated link budget (300 GHz comb, 32 lines).</p>
+
+<h2>1. Far traffic: plain vs. express torus, with and without steering</h2>
+<p>Four designs on the 8&times;8&times;8 torus with the same 1.024 Tb/s per node. Express links go to the opposite node of each ring (passing 3 nodes). Whatever bandwidth is put on the express link is taken from that dimension's two ring links for the whole job, whether or not the express link is busy; steering lets each job choose that share (0% = all bandwidth on the ring links).</p>
+{_design_2x2}
+{_figs[18]}
+{table(["Workload", "Plain (&mu;s)", "Plain + steering (&mu;s, split X/Y/Z)", f"Express fixed {F2_FIX * 100:.0f}% (&mu;s)", "Express + steering (&mu;s, share)"], f2_time_rows, "small")}
+{_figs[19]}
+{table(["Loss per node passed", "Plain", "Plain + steering", f"Express fixed {F2_FIX * 100:.0f}%", "Express, chosen share, no steering", "Express + steering"], f2_laser_rows, "small")}
+<div class="box"><b>Result:</b> express links with steering make far traffic {F2_GAIN_LO:.0f}&ndash;{F2_GAIN_HI:.0f}% faster (opposite-node pairs {F2_X_HI:.1f}&times;), are never slower on near traffic (steering picks 0% express), and keep the laser at the plain-torus level. Without steering a fixed express share slows halos up to {-F2_FIX_LOSS:.0f}% and raises the laser ({f2("halo_cubic", "laser_express_fixed_1dB_W"):.2f} W vs. {f2("halo_cubic", "laser_plain_W"):.2f} W at 1 dB per node). Steering on the plain torus alone cannot help far traffic.</div>
+
+<h2>2. Laser saving grows with path-loss differences</h2>
+<p><b>Torus with optical bypass</b> (4&times;4&times;4, lightpaths pass intermediate nodes; same bandwidth, steering vs. no steering):</p>
+{_figs[14]}
+<p><b>Plain torus with an OCS</b>: the saving from steering vs. the spread of the OCS insertion loss (same OCS, same bandwidth):</p>
+{_figs[5]}
+{table(["Case", "No steering (O-B)", "Steering (P1)", "Saving"], _spread_rows, "small")}
+{_figs[4]}
+
+<h2>3. Speed and power from moving bandwidth (no OCS)</h2>
+{_figs[11]}
+{_figs[12]}
+{_figs[13]}
+</body></html>"""
+main_html = os.path.join(HERE, "main_results.html")
+open(main_html, "w").write(main_doc)
+main_pdf = os.path.join(ROOT, "E6488 Main Results v2.pdf")
+subprocess.run(["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "--headless", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={os.path.join(HERE, '.chrome')}",
+                f"--print-to-pdf={main_pdf}", "file://" + main_html], check=True, capture_output=True)
+print("wrote", main_pdf)
