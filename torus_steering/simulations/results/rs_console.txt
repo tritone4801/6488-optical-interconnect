@@ -1,0 +1,143 @@
+
+=== 300GHz_32lines ===
+workload     design   B x/y/z (Gb/s)  time us  laser W   node W  mJ/iter
+halo_cubic   E          171/171/171   1238.4    0.000    15.43    305.7
+halo_cubic   O-A        171/171/171   1238.4    1.213    30.55    605.4
+halo_cubic   O-B        160/160/192   1245.2    1.213    30.55    608.7
+halo_cubic   P1         160/160/192   1245.2    1.162    30.50    607.7
+halo_cubic   P2         160/160/192   1245.2    0.996    11.28    224.7
+halo_elongX  E          171/171/171   2182.5    0.000    15.43    538.7
+halo_elongX  O-A        256/128/128   1984.9    1.213    30.55    970.3
+halo_elongX  O-B        224/128/160   2019.4    1.213    30.55    987.2
+halo_elongX  P1         224/128/160   2019.4    1.162    30.50    985.5
+halo_elongX  P2         224/128/160   2019.4    0.996    11.28    364.4
+halo_elongZ  E          171/171/171   2166.8    0.000    15.43    534.8
+halo_elongZ  O-A        128/128/256   1970.7    1.213    30.55    963.4
+halo_elongZ  O-B        128/128/256   1970.7    1.213    30.55    963.4
+halo_elongZ  P1         128/128/256   1970.7    1.162    30.50    961.8
+halo_elongZ  P2         128/128/256   1970.7    0.996    11.28    355.6
+fft3d        E          171/171/171   4183.7    0.000    15.43   2065.3
+fft3d        O-A        171/171/171   4183.7    1.213    30.55   4090.4
+fft3d        O-B        128/192/192   4259.4    1.213    30.55   4164.5
+fft3d        P1         128/192/192   4259.4    1.162    30.50   4157.6
+fft3d        P2         128/192/192   4259.4    0.996    11.28   1537.3
+
+=== 200GHz_42lines ===
+workload     design   B x/y/z (Gb/s)  time us  laser W   node W  mJ/iter
+halo_cubic   E          171/171/171   1238.4    0.000    15.43    305.7
+halo_cubic   O-A        171/171/171   1238.4    0.869    30.22    598.8
+halo_cubic   O-B                  -      nan      nan      nan      nan  feasible 0%
+halo_cubic   P1                   -      nan      nan      nan      nan  feasible 0%
+halo_cubic   P2                   -      nan      nan      nan      nan  feasible 0%
+halo_elongX  E          171/171/171   2182.5    0.000    15.43    538.7
+halo_elongX  O-A        256/128/128   1984.9    0.869    30.22    959.7
+halo_elongX  O-B                  -      nan      nan      nan      nan  feasible 0%
+halo_elongX  P1                   -      nan      nan      nan      nan  feasible 0%
+halo_elongX  P2                   -      nan      nan      nan      nan  feasible 0%
+halo_elongZ  E          171/171/171   2166.8    0.000    15.43    534.8
+halo_elongZ  O-A        128/128/256   1970.7    0.869    30.22    952.8
+halo_elongZ  O-B                  -      nan      nan      nan      nan  feasible 0%
+halo_elongZ  P1                   -      nan      nan      nan      nan  feasible 0%
+halo_elongZ  P2                   -      nan      nan      nan      nan  feasible 0%
+fft3d        E          171/171/171   4183.7    0.000    15.43   2065.3
+fft3d        O-A        171/171/171   4183.7    0.869    30.22   4045.7
+fft3d        O-B                  -      nan      nan      nan      nan  feasible 0%
+fft3d        P1                   -      nan      nan      nan      nan  feasible 0%
+fft3d        P2                   -      nan      nan      nan      nan  feasible 0%
+
+=== 300GHz_all36 ===
+workload     design   B x/y/z (Gb/s)  time us  laser W   node W  mJ/iter
+halo_cubic   E          171/171/171   1238.4    0.000    15.43    305.7
+halo_cubic   O-A        171/171/171   1238.4   11.171    40.54    803.2
+halo_cubic   O-B        128/160/256   1258.7    2.085    31.44    633.1
+halo_cubic   P1         160/160/192   1245.2    0.841    30.18    601.4
+halo_cubic   P2         160/160/192   1245.2    0.707    10.99    219.0
+halo_elongX  E          171/171/171   2182.5    0.000    15.43    538.7
+halo_elongX  O-A        256/128/128   1984.9   11.171    40.54   1287.3
+halo_elongX  O-B        224/160/128   2018.6    5.471    34.81   1124.3
+halo_elongX  P1         224/128/160   2019.4    0.841    30.18    975.2
+halo_elongX  P2         224/128/160   2019.4    0.707    10.99    355.1
+halo_elongZ  E          171/171/171   2166.8    0.000    15.43    534.8
+halo_elongZ  O-A        128/128/256   1970.7   11.171    40.54   1278.1
+halo_elongZ  O-B        128/128/256   1970.7    1.951    31.29    986.7
+halo_elongZ  P1         128/128/256   1970.7    0.841    30.18    951.7
+halo_elongZ  P2         128/128/256   1970.7    0.707    10.99    346.6
+fft3d        E          171/171/171   4183.7    0.000    15.43   2065.3
+fft3d        O-A        171/171/171   4183.7   11.171    40.54   5426.7
+fft3d        O-B        128/192/192   4259.4    2.085    31.43   4283.4
+fft3d        P1         128/192/192   4259.4    0.841    30.18   4114.1
+fft3d        P2         128/192/192   4259.4    0.707    10.99   1498.2
+
+=== 200GHz_all52 ===
+workload     design   B x/y/z (Gb/s)  time us  laser W   node W  mJ/iter
+halo_cubic   E          171/171/171   1238.4    0.000    15.43    305.7
+halo_cubic   O-A        171/171/171   1238.4    6.523    35.92    711.7
+halo_cubic   O-B        160/192/160   1245.2    1.355    30.71    611.9
+halo_cubic   P1         160/160/192   1245.2    0.606    29.97    597.0
+halo_cubic   P2         160/160/192   1245.2    0.506    10.81    215.3
+halo_elongX  E          171/171/171   2182.5    0.000    15.43    538.7
+halo_elongX  O-A        256/128/128   1984.9    6.523    35.92   1140.7
+halo_elongX  O-B        224/128/160   2019.4    1.300    30.66    990.6
+halo_elongX  P1         224/128/160   2019.4    0.606    29.97    968.2
+halo_elongX  P2         224/128/160   2019.4    0.506    10.81    349.2
+halo_elongZ  E          171/171/171   2166.8    0.000    15.43    534.8
+halo_elongZ  O-A        128/128/256   1970.7    6.523    35.92   1132.5
+halo_elongZ  O-B        128/128/256   1970.7    1.300    30.66    966.7
+halo_elongZ  P1         128/128/256   1970.7    0.606    29.97    944.8
+halo_elongZ  P2         128/128/256   1970.7    0.506    10.81    340.7
+fft3d        E          171/171/171   4183.7    0.000    15.43   2065.3
+fft3d        O-A        171/171/171   4183.7    6.523    35.92   4808.7
+fft3d        O-B        160/192/160   4232.7    1.365    30.72   4161.1
+fft3d        P1         128/192/192   4259.4    0.606    29.97   4084.3
+fft3d        P2         128/192/192   4259.4    0.506    10.81   1472.9
+
+=== 300GHz_32lines_no8G ===
+workload     design   B x/y/z (Gb/s)  time us  laser W   node W  mJ/iter
+halo_cubic   E          171/171/171   1238.4    0.000    15.43    305.7
+halo_cubic   O-A        171/171/171   1238.4    1.213    30.55    605.4
+halo_cubic   O-B        160/160/192   1245.2    1.213    30.55    608.7
+halo_cubic   P1         160/160/192   1245.2    1.162    30.50    607.7
+halo_cubic   P2         160/160/192   1245.2    0.996    11.28    224.7
+halo_elongX  E          171/171/171   2182.5    0.000    15.43    538.7
+halo_elongX  O-A        256/128/128   1984.9    1.213    30.55    970.3
+halo_elongX  O-B        224/128/160   2019.4    1.213    30.55    987.2
+halo_elongX  P1         224/128/160   2019.4    1.162    30.50    985.5
+halo_elongX  P2         224/128/160   2019.4    0.996    11.28    364.4
+halo_elongZ  E          171/171/171   2166.8    0.000    15.43    534.8
+halo_elongZ  O-A        128/128/256   1970.7    1.213    30.55    963.4
+halo_elongZ  O-B        128/128/256   1970.7    1.213    30.55    963.4
+halo_elongZ  P1         128/128/256   1970.7    1.162    30.50    961.8
+halo_elongZ  P2         128/128/256   1970.7    0.996    11.28    355.6
+fft3d        E          171/171/171   4183.7    0.000    15.43   2065.3
+fft3d        O-A        171/171/171   4183.7    1.213    30.55   4090.4
+fft3d        O-B        128/192/192   4259.4    1.213    30.55   4164.5
+fft3d        P1         128/192/192   4259.4    1.162    30.50   4157.6
+fft3d        P2         128/192/192   4259.4    0.996    11.28   1537.3
+
+D1  OCS power per port at which a design matches E (W/port; negative = never):
+  halo_cubic   O-A  12 ports: equal power  0.328  equal energy/iter  0.328
+  halo_cubic   O-A  24 ports: equal power  0.164  equal energy/iter  0.164
+  halo_cubic   O-B  12 ports: equal power  0.328  equal energy/iter  0.321
+  halo_cubic   O-B  24 ports: equal power  0.164  equal energy/iter  0.160
+  halo_cubic   P1   12 ports: equal power  0.332  equal energy/iter  0.325
+  halo_cubic   P1   24 ports: equal power  0.166  equal energy/iter  0.162
+  halo_elongX  O-A  12 ports: equal power  0.328  equal energy/iter  0.456
+  halo_elongX  O-A  24 ports: equal power  0.164  equal energy/iter  0.228
+  halo_elongX  O-B  12 ports: equal power  0.328  equal energy/iter  0.432
+  halo_elongX  O-B  24 ports: equal power  0.164  equal energy/iter  0.216
+  halo_elongX  P1   12 ports: equal power  0.332  equal energy/iter  0.436
+  halo_elongX  P1   24 ports: equal power  0.166  equal energy/iter  0.218
+  halo_elongZ  O-A  12 ports: equal power  0.328  equal energy/iter  0.456
+  halo_elongZ  O-A  24 ports: equal power  0.164  equal energy/iter  0.228
+  halo_elongZ  O-B  12 ports: equal power  0.328  equal energy/iter  0.456
+  halo_elongZ  O-B  24 ports: equal power  0.164  equal energy/iter  0.228
+  halo_elongZ  P1   12 ports: equal power  0.332  equal energy/iter  0.460
+  halo_elongZ  P1   24 ports: equal power  0.166  equal energy/iter  0.230
+  fft3d        O-A  12 ports: equal power  0.328  equal energy/iter  0.328
+  fft3d        O-A  24 ports: equal power  0.164  equal energy/iter  0.164
+  fft3d        O-B  12 ports: equal power  0.328  equal energy/iter  0.305
+  fft3d        O-B  24 ports: equal power  0.164  equal energy/iter  0.152
+  fft3d        P1   12 ports: equal power  0.332  equal energy/iter  0.309
+  fft3d        P1   24 ports: equal power  0.166  equal energy/iter  0.155
+
+D3-D5 written to results/rs_D345_sweeps.csv

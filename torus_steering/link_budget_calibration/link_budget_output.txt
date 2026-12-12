@@ -1,0 +1,15 @@
+state      L_tx   L_rx       S   Pmin  margin  paper
+100 GHz   13.72   3.32  -22.37  -5.33    2.33   2.32
+200 GHz   13.22   2.82  -20.61  -4.57    4.57   4.56
+300 GHz   12.92   2.52  -19.36  -3.92    6.92   6.91
+
+300 vs 100 GHz margin gain decomposition (dB):
+  stronger comb lines   +6.00
+  less loss (fewer rings) +1.60
+  higher RX sensitivity -3.01
+  total                 +4.59  (paper: >4.5)
+
+Minimum pump, one link (flat-comb lower bound; WPE=35%, +2.0 dB design margin):
+  100 GHz: 64 lines x 0.465 mW =  29.7 mW comb -> pump   88.5 mW -> wall-plug    253 mW (0.247 pJ/bit)
+  200 GHz: 42 lines x 0.553 mW =  23.2 mW comb -> pump   48.3 mW -> wall-plug    138 mW (0.137 pJ/bit)
+  300 GHz: 32 lines x 0.643 mW =  20.6 mW comb -> pump   32.3 mW -> wall-plug     92 mW (0.090 pJ/bit)

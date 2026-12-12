@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Link Budget Calibration and Power Inputs</title>
+<style>
+  @page { size: Letter; margin: 0.65in 0.75in 0.7in 0.75in; }
+  body { font-family: "Charter", "Georgia", serif; font-size: 10.2pt; line-height: 1.45; color: #1d2230; }
+  h1 { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 20pt; color: #14213D; margin: 0 0 4pt 0; }
+  .sub { font-family: "Helvetica Neue", Arial, sans-serif; color: #5a6275; font-size: 10pt; margin-bottom: 14pt; }
+  h2 { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 13.5pt; color: #14213D; margin: 18pt 0 6pt 0; break-after: avoid; }
+  h3 { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 11pt; color: #1B7F79; margin: 12pt 0 4pt 0; break-after: avoid; }
+  p { margin: 0 0 7pt 0; }
+  .eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 12pt; background: #eef5f4;
+        border-radius: 5px; padding: 7pt 12pt; margin: 6pt 0 8pt 0; display: flex; justify-content: space-between; break-inside: avoid; }
+  .eq .n { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9.5pt; color: #5a6275; align-self: center; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt 0; font-size: 9.2pt; }
+  tr { break-inside: avoid; } thead { display: table-header-group; }
+  table.big { font-size: 8.8pt; } table.big td { padding: 3pt 5pt; }
+  th { font-family: "Helvetica Neue", Arial, sans-serif; background: #14213D; color: #fff; text-align: left; padding: 4pt 6pt; font-weight: 600; }
+  td { padding: 3.5pt 6pt; border-bottom: 1px solid #d8dce4; vertical-align: top; }
+  td.r, th.r { text-align: right; }
+  tr.tot td { font-weight: bold; border-top: 1.5px solid #14213D; }
+  .note { font-size: 9pt; color: #5a6275; }
+  .box { border: 1px solid #c9d3e0; border-radius: 6px; padding: 8pt 11pt; margin: 6pt 0 10pt 0; break-inside: avoid; }
+  .key { background: #fdf4e3; border-color: #e8c27a; }
+  ul, ol { margin: 0 0 7pt 0; padding-left: 18pt; } li { margin-bottom: 2pt; }
+  .pb { break-before: page; }
+  code { font-family: Menlo, monospace; font-size: 8.8pt; background: #f1f2f5; padding: 0 2pt; border-radius: 2px; }
+  .ok { color: #1B7F79; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Link Budget Calibration and Power Inputs</h1>
+<div class="sub">E6488 optical interconnect project · Physical-layer calibration against Cullen [3] and Wang [4] · Electrical baseline from Chen [8]</div>
+
+<div class="box key">
+<b>What this document does.</b> Before we trust any power number for the power-steered design P, our link model must
+reproduce published measurements. This document (1) shows step by step how a simple link budget reproduces the link
+margins in Cullen [3] Fig. 2c to within 0.01 dB, (2) turns that budget into a laser power and checks it against
+Wang [4], and (3) gives two ready-to-paste tables for the <i>Power Figures</i> input sheet: the electrical baseline
+from Chen [8] and the corrected (calibrated) optical link budget.
+</div>
+
+<p><b>References used</b> (project numbering).
+[3] Cullen et al., CLEO 2026, paper STh4A.1: reconfigurable Kerr comb with 100/200/300 GHz states; Fig. 1a (conversion efficiency, line counts), Fig. 1b (line spectra), Fig. 2c (link budget).
+[4] Wang et al., IEEE TCPMT 2025, “Co-Designed Silicon Photonics Chip I/O…”: Table I (itemized link losses), Table II (energy per bit), p. 1589 (pump efficiency).
+[8] Chen et al., ISSCC 2025, paper 7.1: 212.5 Gb/s PAM-4 electrical transceiver.
+Urata et al., arXiv 2208.10041, Fig. 9a: Palomar optical circuit switch (OCS) insertion loss.</p>
+
+<h2>1. The idea in one sentence</h2>
+<p>A link works if the light that reaches the receiver is stronger than the weakest signal the receiver can read.
+The amount by which it is stronger is the <b>margin</b>. Everything is in decibels, so losses simply add and subtract.</p>
+<p class="note">Units: dBm is absolute power (0 dBm = 1 mW, +3 dBm ≈ 2 mW, −3 dBm ≈ 0.5 mW). dB is a ratio (a loss).
+dBm − dB = dBm. To convert back to milliwatts: P[mW] = 10<sup>P[dBm]/10</sup>.</p>
+
+<div class="eq"><span>margin = P<sub>line</sub> − L<sub>TX</sub> − L<sub>RX</sub> − S(r)</span><span class="n">(1)</span></div>
+<ul>
+  <li><b>P<sub>line</sub></b> (dBm): power of one comb line as it leaves the comb chip. Cullen quotes the <i>weakest</i> line used in each state: ≥ −3, ≥ 0 and ≥ +3 dBm for 100, 200 and 300 GHz, so the margin is the margin of the worst link.</li>
+  <li><b>L<sub>TX</sub></b> (dB): everything lost between the comb and the fiber leaving the transmitter chip, including the penalty for modulating data onto the light.</li>
+  <li><b>L<sub>RX</sub></b> (dB): everything lost from the fiber entering the receiver chip to the photodetector.</li>
+  <li><b>S(r)</b> (dBm): receiver sensitivity, the smallest power the receiver can read at bit rate r without errors.</li>
+</ul>
+<p>Rearranged, the minimum line power a link needs is P<sub>min</sub> = L<sub>TX</sub> + L<sub>RX</sub> + S(r), and margin = P<sub>line</sub> − P<sub>min</sub>.</p>
+
+<h2>2. Building each term</h2>
+
+<h3>2.1 Transmitter loss L<sub>TX</sub></h3>
+<p>We took Wang [4] Table I, which itemizes every loss in a comb-driven silicon photonic link, and kept every item
+except one: the modulation penalty. Wang measured 7.29 dB at 0.8 V<sub>pp</sub> drive; Cullen measured 6.45 dB at
+the 1.3 V<sub>pp</sub> drive used in [3], so we use Cullen’s value because we are reproducing Cullen’s link.</p>
+<table>
+<thead>  <tr><th>Item (light passes through it in this order)</th><th class="r">Loss (dB)</th><th>Source</th></tr></thead>
+  <tr><td>Comb chip to fiber coupling</td><td class="r">2.20</td><td>[4] Table I</td></tr>
+  <tr><td>Edge coupler into the transmitter chip</td><td class="r">0.92</td><td>[4] Table I</td></tr>
+  <tr><td>De-interleavers (2 stages × 0.35)</td><td class="r">0.70</td><td>[4] Table I</td></tr>
+  <tr><td>Modulation penalty at 1.3 V<sub>pp</sub></td><td class="r">6.45</td><td>[3] (replaces 7.29 of [4])</td></tr>
+  <tr><td>Interleavers (2 stages × 0.35)</td><td class="r">0.70</td><td>[4] Table I</td></tr>
+  <tr><td>On-chip propagation</td><td class="r">0.33</td><td>[4] Table I</td></tr>
+  <tr><td>Edge coupler out of the chip</td><td class="r">0.92</td><td>[4] Table I</td></tr>
+  <tr class="tot"><td>Fixed part, L<sub>TX0</sub></td><td class="r">12.22</td><td></td></tr>
+  <tr><td>Passing the other N−1 rings on the bus, 0.10 dB each</td><td class="r">0.10·(N−1)</td><td>[4] Table I</td></tr>
+</table>
+<div class="eq"><span>L<sub>TX</sub> = 12.22 + 0.10·(N − 1)  dB</span><span class="n">(2)</span></div>
+<p><b>Why 0.10·(N−1).</b> The comb lines share one waveguide (a “bus”) lined with N ring modulators, one per line.
+Each line is modulated by its own ring and slips past the other N−1 rings, which are off resonance for it but still
+cost a little light. Wang lists this as “0.10 dB × 15” for a bus of N = 16 rings, i.e. 0.10 dB times (N−1), not
+times N. Cullen’s three comb states use N = 16, 11 and 8 rings per bus (Fig. 2a caption of [3]). Fewer rings per bus is
+one of the reasons wider spacing helps.</p>
+<p class="note">Check: with Wang’s own 7.29 dB penalty and N = 16, the items sum to 2.20+0.92+0.70+1.50+7.29+0.70+0.33+0.92 = 14.56 dB, exactly Wang’s reported transmitter total.</p>
+
+<h3>2.2 Receiver loss L<sub>RX</sub></h3>
+<table>
+<thead>  <tr><th>Item</th><th class="r">Loss (dB)</th><th>Source</th></tr></thead>
+  <tr><td>Edge coupler into the receiver chip</td><td class="r">0.92</td><td>[4] Table I</td></tr>
+  <tr><td>De-interleavers (2 stages × 0.35)</td><td class="r">0.70</td><td>[4] Table I</td></tr>
+  <tr><td>Drop filter (ring that picks out the line)</td><td class="r">0.20</td><td>[4] Table I</td></tr>
+  <tr class="tot"><td>Fixed part, L<sub>RX0</sub></td><td class="r">1.82</td><td></td></tr>
+  <tr><td>Passing the other N−1 filter rings, 0.10 dB each</td><td class="r">0.10·(N−1)</td><td>[4] Table I</td></tr>
+</table>
+<div class="eq"><span>L<sub>RX</sub> = 1.82 + 0.10·(N − 1)  dB</span><span class="n">(3)</span></div>
+<p class="note">Check: with N = 16 this gives 1.82 + 1.50 = 3.32 dB, exactly Wang’s receiver total.</p>
+
+<h3>2.3 Receiver sensitivity S(r)</h3>
+<div class="eq"><span>S(r) = −22.37 + 10·log<sub>10</sub>(r / 16 Gb/s)  dBm</span><span class="n">(4)</span></div>
+<p>The anchor, −22.37 dBm at 16 Gb/s, is the sensitivity Cullen reports for the 100 GHz state (Fig. 2c). The scaling
+rule says that a receiver needs a fixed amount of energy per bit; doubling the bit rate halves the time per bit, so it
+needs twice the power, which is +3.01 dB. The rule is not tuned to fit: it predicts Cullen’s other two values
+(−20.61 dBm at 24 Gb/s and −19.36 dBm at 32 Gb/s) exactly, and Wang’s Table I independently quotes −19.36 dBm at 32 Gb/s.</p>
+
+<h2>3. Worked example: the 300 GHz state</h2>
+<p>300 GHz spacing, N = 8 rings per bus, 32 Gb/s per line, weakest line used P<sub>line</sub> = +3 dBm.</p>
+<ol>
+  <li>L<sub>TX</sub> = 12.22 + 0.10 × 7 = <b>12.92 dB</b></li>
+  <li>L<sub>RX</sub> = 1.82 + 0.10 × 7 = <b>2.52 dB</b></li>
+  <li>S(32) = −22.37 + 10·log<sub>10</sub>(32/16) = −22.37 + 3.01 = <b>−19.36 dBm</b></li>
+  <li>P<sub>min</sub> = 12.92 + 2.52 − 19.36 = <b>−3.92 dBm</b> (the weakest line the link can tolerate)</li>
+  <li>margin = +3 − (−3.92) = <b>6.92 dB</b>. Cullen reports 6.91 dB.</li>
+</ol>
+
+<h2>4. Result: the model reproduces Cullen Fig. 2c</h2>
+<table>
+<thead>  <tr><th>Comb state</th><th class="r">N</th><th class="r">Rate (Gb/s)</th><th class="r">Lines × rate</th><th class="r">P<sub>line</sub> (dBm)</th><th class="r">L<sub>TX</sub> (dB)</th><th class="r">L<sub>RX</sub> (dB)</th><th class="r">S (dBm)</th><th class="r">Margin, model</th><th class="r">Margin, [3]</th></tr></thead>
+  <tr><td>100 GHz</td><td class="r">16</td><td class="r">16</td><td class="r">64 × 16 = 1.02 Tb/s</td><td class="r">−3</td><td class="r">13.72</td><td class="r">3.32</td><td class="r">−22.37</td><td class="r"><b>2.33</b></td><td class="r">2.32</td></tr>
+  <tr><td>200 GHz</td><td class="r">11</td><td class="r">24</td><td class="r">42 × 24 = 1.01 Tb/s</td><td class="r">0</td><td class="r">13.22</td><td class="r">2.82</td><td class="r">−20.61</td><td class="r"><b>4.57</b></td><td class="r">4.56</td></tr>
+  <tr><td>300 GHz</td><td class="r">8</td><td class="r">32</td><td class="r">32 × 32 = 1.02 Tb/s</td><td class="r">+3</td><td class="r">12.92</td><td class="r">2.52</td><td class="r">−19.36</td><td class="r"><b>6.92</b></td><td class="r">6.91</td></tr>
+</table>
+<p>All three margins match to 0.01 dB (that residual is rounding in the paper). The 300 GHz state carries the same
+~1 Tb/s as the 100 GHz state with <b>4.59 dB</b> more margin, which is Cullen’s “&gt;4.5 dB” claim. It breaks down into three parts:</p>
+<table>
+<thead>  <tr><th>Why 300 GHz beats 100 GHz</th><th class="r">Effect on margin (dB)</th></tr></thead>
+  <tr><td>Stronger weakest line (+3 instead of −3 dBm): fewer lines share the pump power</td><td class="r">+6.00</td></tr>
+  <tr><td>Fewer rings per bus (8 instead of 16): 8 fewer rings × 0.10 dB × 2 (TX and RX)</td><td class="r">+1.60</td></tr>
+  <tr><td>Higher bit rate per line (32 instead of 16 Gb/s): receiver needs 2× the power</td><td class="r">−3.01</td></tr>
+  <tr class="tot"><td>Net margin gain</td><td class="r">+4.59</td></tr>
+</table>
+
+<h2>5. From margin to laser power</h2>
+<p>The second half of the calibration turns “how much light each line needs” into “how many watts the laser draws from
+the wall.” It uses four steps.</p>
+<div class="eq"><span>P<sub>req</sub> = 10<sup>(P<sub>min</sub> + M)/10</sup>  mW per line</span><span class="n">(5)</span></div>
+<p>The power every line must have, in mW, with a design safety margin M = 2 dB on top of the bare minimum (our choice; Wang uses 0 dB).</p>
+<div class="eq"><span>P<sub>comb</sub> = N<sub>ch</sub> · P<sub>req</sub></span><span class="n">(6)</span></div>
+<p>Total optical power in the comb lines we use. This assumes an ideally flat comb where every line is just strong
+enough, so it is a <b>lower bound</b>; a real comb is uneven (Section 7).</p>
+<div class="eq"><span>P<sub>pump</sub> = P<sub>comb</sub> / η<sub>CE</sub>    and    P<sub>wall</sub> = P<sub>pump</sub> / η<sub>WPE</sub></span><span class="n">(7)</span></div>
+<p>η<sub>CE</sub> is the comb’s conversion efficiency: the fraction of pump light that ends up in the comb lines
+(Cullen Fig. 1a: 33.6%, 48.1%, 63.6% for 100, 200, 300 GHz). η<sub>WPE</sub> = 35% is the wall-plug efficiency of the
+pump laser, the fraction of electrical power that becomes light (Wang p. 1589).</p>
+<div class="eq"><span>E<sub>bit</sub> = P<sub>wall</sub> / (N<sub>ch</sub> · r)</span><span class="n">(8)</span></div>
+<p>Laser energy per bit, the number that goes into the network power total.</p>
+
+<table>
+<thead>  <tr><th>Comb state</th><th class="r">P<sub>min</sub> + M (dBm)</th><th class="r">P<sub>req</sub> (mW)</th><th class="r">P<sub>comb</sub> (mW)</th><th class="r">η<sub>CE</sub></th><th class="r">P<sub>pump</sub> (mW)</th><th class="r">P<sub>wall</sub> (mW)</th><th class="r">E<sub>bit</sub> (pJ/b)</th></tr></thead>
+  <tr><td>100 GHz</td><td class="r">−3.33</td><td class="r">0.465</td><td class="r">29.7</td><td class="r">33.6%</td><td class="r">88.5</td><td class="r">253</td><td class="r">0.247</td></tr>
+  <tr><td>200 GHz</td><td class="r">−2.57</td><td class="r">0.553</td><td class="r">23.2</td><td class="r">48.1%</td><td class="r">48.3</td><td class="r">138</td><td class="r">0.137</td></tr>
+  <tr><td>300 GHz</td><td class="r">−1.92</td><td class="r">0.643</td><td class="r">20.6</td><td class="r">63.6%</td><td class="r">32.3</td><td class="r">92</td><td class="r">0.090</td></tr>
+</table>
+<p>Going from 100 to 300 GHz cuts the laser’s wall-plug power by <b>2.7×</b> for the same ~1 Tb/s link: each line
+needs a little more power (higher bit rate), but there are half as many lines and the comb converts pump light almost
+twice as efficiently.</p>
+
+<div class="box"><b>Cross-check against Wang [4].</b> Running Wang’s own numbers through Eqs. (5)–(8): 32 lines × −1.49 dBm
+(0.710 mW) = 22.7 mW of comb power; ÷ 0.43 (Wang’s measured CE) = 52.8 mW pump; ÷ 0.35 (WPE) = 151 mW from the wall;
+÷ 1.024 Tb/s = <b>0.147 pJ/b</b>. Wang Table II reports <b>148 fJ/b</b> for comb generation. <span class="ok">Match.</span></div>
+
+<h2>6. How to reproduce</h2>
+<p>Everything above is computed by <code>link_budget.py</code> in this folder (plain Python, no packages needed):
+<code>python3 link_budget.py</code>. Its printout is saved as <code>link_budget_output.txt</code>. The slides
+<code>Link Budget Calibration.pptx</code> summarize the same two calibrations.</p>
+
+<h2>7. Extending the budget to design P (power steering)</h2>
+<p>The calibrated budget describes one link with a uniform loss. For design P, give every comb line k its actual
+power and every path j its actual extra loss:</p>
+<div class="eq"><span>margin<sub>k→j</sub> = P<sub>line,k</sub> − [L<sub>TX</sub> + IL<sub>OCS,j</sub> + L<sub>fan-out,j</sub>] − L<sub>RX</sub> − S(r)</span><span class="n">(9)</span></div>
+<ul>
+  <li><b>P<sub>line,k</sub></b>: from <code>comb_lines_cleaned.csv</code> (digitized Cullen Fig. 1b; pump line excluded; 16 hidden 200 GHz lines interpolated).</li>
+  <li><b>IL<sub>OCS,j</sub></b>: switch loss for path j, drawn from the Urata Fig. 9a distribution (mean 0.88 dB, standard deviation 0.14 dB, range ≈ 0.55–1.45 dB). 2 dB is the worst-case specification and can be used as a conservative uniform value.</li>
+  <li>The line powers scale together with the pump. If f<sub>k</sub> is line k’s share of the pump power, the pump must be turned up until the worst assigned link has enough light:
+  P<sub>pump</sub> = max<sub>k</sub> ( P<sub>req,k→j</sub> / f<sub>k</sub> ). Steering means choosing the line-to-path pairing (strongest line to lossiest path) that makes this maximum as small as possible.</li>
+</ul>
+
+<h2 class="pb">8. Table A — Electrical baseline (design E) from Chen [8]</h2>
+<p>Ready to add to the <i>Power Figures</i> input sheet. All values are from Chen et al., ISSCC 2025, paper 7.1
+(doi 10.1109/ISSCC49661.2025.10904601), MediaTek, 4 nm FinFET.</p>
+<table class="big">
+<thead>  <tr><th style="width:24%">Input</th><th style="width:27%">Value</th><th style="width:20%">Source</th><th>Notes / how to use</th></tr></thead>
+  <tr><td>Electrical transceiver power per lane</td><td><b>1127 mW</b> per lane at 212.5 Gb/s PAM-4</td><td>[8] p. 1, last paragraph</td><td>One lane = one transmitter + one receiver</td></tr>
+  <tr><td>Energy per bit (headline)</td><td><b>5.3 pJ/b</b></td><td>[8] p. 1; Fig. 7.1.6 table</td><td>= 1127 mW ÷ 212.5 Gb/s. Use as the design E link energy</td></tr>
+  <tr><td>Energy split</td><td>Analog 3.5 pJ/b + Digital (DSP) 1.8 pJ/b</td><td>[8] Fig. 7.1.6 table</td><td>Digital part is the receiver equalizer (32-tap FFE, DFE/MLSD)</td></tr>
+  <tr><td>Channel loss it can handle</td><td>BER &lt; 1e-10 at 40 dB; 2.5e-6 at 50.5 dB</td><td>[8] p. 1; Fig. 7.1.6</td><td>Long-reach design; a rack-scale torus likely needs less, so 5.3 pJ/b is conservative</td></tr>
+  <tr><td>Sweep range for E</td><td><b>3 – 5.3 pJ/b</b></td><td>[8] Fig. 7.1.6 comparison table</td><td>Other 212–224 Gb/s chips: 2.69, 3.0, 2.32 pJ/b, but these are <i>analog only</i>; [8]’s analog-only is 3.5</td></tr>
+  <tr><td>Link power formula</td><td>P<sub>E,link</sub> = E<sub>bit</sub> × bit rate (per direction)</td><td>—</td><td>Each bit pays for one TX (sending node) and one RX (receiving node)</td></tr>
+  <tr><td>Per-node SerDes power</td><td>P<sub>node</sub> = E<sub>bit</sub> × (total bit rate the node sends)</td><td>—</td><td>Example: 6 torus links × 1.024 Tb/s each way → 5.3 pJ/b × 6.144 Tb/s = <b>32.6 W/node</b>; × 64 nodes = 2.09 kW</td></tr>
+  <tr><td>Optical comparison point</td><td>0.337 – 0.432 pJ/b for a whole optical link</td><td>[4] Table II</td><td>Shows why the laser becomes a large share of optical-network power once the SerDes is removed</td></tr>
+  <tr><td>Router / endpoint (all designs)</td><td>10 W/node</td><td>Team repo, PHYSICAL_PARAMETERS.md</td><td>Engineering estimate, not from [8]; common to E, O and P</td></tr>
+</table>
+
+<h2 class="pb">9. Table B — Corrected (calibrated) optical link budget</h2>
+<p>These rows replace the Rizzo-based rows in the <i>Power Figures</i> sheet (13 dB fixed path loss, −19 dBm at 16 Gb/s,
+41% CE). The reason: our comb line powers now come from Cullen’s device, so the losses, sensitivity and efficiency
+must come from the same link, and this set is the one that reproduces Cullen’s measured margins.</p>
+<table class="big">
+<thead>  <tr><th style="width:22%">Input</th><th style="width:30%">Value (100 / 200 / 300 GHz)</th><th style="width:20%">Source</th><th>Notes</th></tr></thead>
+  <tr><td>Per-line comb power</td><td>Per line, from <code>comb_lines_cleaned.csv</code>. Weakest line used: −3 / 0 / +3 dBm</td><td>[3] Fig. 1b (digitized); Fig. 2c</td><td>Exclude the pump line (~1553.8 nm). Lines &gt; 0 dBm: mean 4.8 / 7.6 dBm, std 2.7 / 3.0 dB (200 / 300 GHz)</td></tr>
+  <tr><td>Rings per bus, N</td><td>16 / 11 / 8</td><td>[3] Fig. 2a caption</td><td>Sets the ring pass-by loss</td></tr>
+  <tr><td>Lines × rate per link</td><td>64 × 16 / 42 × 24 / 32 × 32 Gb/s (≈ 1 Tb/s)</td><td>[3] Fig. 2c</td><td></td></tr>
+  <tr><td>Transmitter loss L<sub>TX</sub></td><td>12.22 + 0.10(N−1) = <b>13.72 / 13.22 / 12.92 dB</b></td><td>[4] Table I; 6.45 dB mod. penalty from [3]</td><td>Replaces part of “fixed path loss 13 dB” (Rizzo)</td></tr>
+  <tr><td>Receiver loss L<sub>RX</sub></td><td>1.82 + 0.10(N−1) = <b>3.32 / 2.82 / 2.52 dB</b></td><td>[4] Table I</td><td>Total chip-to-chip loss = 17.04 / 16.04 / 15.44 dB (vs. Rizzo’s 13 dB)</td></tr>
+  <tr><td>OCS insertion loss</td><td>Mean <b>0.88 dB</b>, std <b>0.14 dB</b>; 2 dB worst case</td><td>Urata Fig. 9a (digitized; y-axis = number of connections)</td><td>Add per path to L<sub>TX</sub>. Sweep mean 1–4 dB, spread 0–1.5 dB</td></tr>
+  <tr><td>Receiver sensitivity</td><td><b>−22.37 dBm</b> at 16 Gb/s, +3.01 dB per doubling: −22.37 / −20.61 / −19.36 dBm</td><td>[3] Fig. 2c; agrees with [4] Table I at 32 Gb/s</td><td>Replaces −19 dBm at 16 Gb/s (Rizzo)</td></tr>
+  <tr><td>Design margin M</td><td>2 dB</td><td>Our assumption</td><td>[4] uses 0 dB; sweep 0–3 dB</td></tr>
+  <tr><td>Conversion efficiency η<sub>CE</sub></td><td><b>33.6% / 48.1% / 63.6%</b></td><td>[3] Fig. 1a</td><td>Measured on this comb. Keep 41% (Rizzo) and 43% ([4]) as sweep points</td></tr>
+  <tr><td>Pump wall-plug efficiency η<sub>WPE</sub></td><td>35%</td><td>[4] p. 1589</td><td>Sweep 13% (team repo DFB value) – 35%</td></tr>
+  <tr><td>Resulting laser energy (flat-comb lower bound)</td><td>0.247 / 0.137 / <b>0.090 pJ/b</b></td><td>This calibration, Eqs. (5)–(8)</td><td>Check: same method gives 0.147 pJ/b for [4] vs. 0.148 reported</td></tr>
+  <tr><td>Comb thermal tuning</td><td>100 mW per comb + 0.6 mW per ring</td><td>arXiv 2109.10297</td><td>Unchanged from the existing sheet</td></tr>
+  <tr><td>Laser share of link energy</td><td>(148 + 24.9) / 337.1 = 51% (undercut); / 432.4 = 40% (no undercut)</td><td>[4] Table II</td><td>Unchanged from the existing sheet</td></tr>
+</table>
+
+</body>
+</html>

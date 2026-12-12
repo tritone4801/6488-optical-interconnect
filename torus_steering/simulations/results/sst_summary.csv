@@ -1,0 +1,5 @@
+workload,O_split,E_time_us,O_time_us,O_speedup_pct,time_saved_per_iter_us,E_energy_J,O_energy_J,P_energy_J
+halo_cubic,4x4x4,1238.440,1238.440,0.000,0.000,1.223,2.422,2.418
+halo_elongX,6x3x3,2182.460,1984.880,9.053,49.395,2.155,3.882,3.875
+halo_elongZ,3x3x6,2166.800,1970.660,9.052,49.035,2.139,3.855,3.847
+fft3d,4x4x4,4183.660,4183.660,0.000,0.000,4.131,8.183,8.168

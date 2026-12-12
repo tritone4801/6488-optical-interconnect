@@ -1,0 +1,91 @@
+state_GHz,line_index_from_pump,wavelength_nm,power_dBm,source
+200,26,1512.46,-4.96,digitized
+200,25,1514.07,-3.64,digitized
+200,24,1516.04,-2.65,interpolated (hidden behind 300 GHz bar)
+200,23,1517.11,-1.67,digitized
+200,22,1518.65,-0.36,digitized
+200,21,1520.66,0.15,interpolated (hidden behind 300 GHz bar)
+200,20,1521.79,0.66,digitized
+200,19,1523.4,1.56,digitized
+200,18,1525.3,1.92,interpolated (hidden behind 300 GHz bar)
+200,17,1526.51,2.28,digitized
+200,16,1528.1,2.75,digitized
+200,15,1529.97,3.22,interpolated (hidden behind 300 GHz bar)
+200,14,1531.23,3.69,digitized
+200,13,1532.86,3.97,digitized
+200,12,1534.67,4.46,interpolated (hidden behind 300 GHz bar)
+200,11,1536.04,4.95,digitized
+200,10,1537.63,5.04,digitized
+200,9,1539.4,5.63,interpolated (hidden behind 300 GHz bar)
+200,8,1540.85,6.22,digitized
+200,7,1542.43,6.34,digitized
+200,6,1544.16,7.01,interpolated (hidden behind 300 GHz bar)
+200,5,1545.62,7.68,digitized
+200,4,1547.32,8.04,digitized
+200,3,1548.94,9.57,interpolated (hidden behind 300 GHz bar)
+200,2,1550.5,11.09,digitized
+200,1,1552.13,15.58,digitized
+200,0,1553.76,19.27,pump (exclude as data carrier)
+200,-1,1555.39,-8.68,digitized
+200,-2,1557.03,-3.75,digitized
+200,-3,1558.61,-0.6,interpolated (hidden behind 300 GHz bar)
+200,-4,1560.33,2.56,digitized
+200,-5,1561.96,3.11,digitized
+200,-6,1563.48,3.54,interpolated (hidden behind 300 GHz bar)
+200,-7,1565.27,3.97,digitized
+200,-8,1566.94,4.44,digitized
+200,-9,1568.39,4.58,interpolated (hidden behind 300 GHz bar)
+200,-10,1570.25,4.72,digitized
+200,-11,1571.94,4.68,digitized
+200,-12,1573.33,4.68,interpolated (hidden behind 300 GHz bar)
+200,-13,1575.27,4.68,digitized
+200,-14,1576.94,4.72,digitized
+200,-15,1578.3,4.92,interpolated (hidden behind 300 GHz bar)
+200,-16,1580.33,5.11,digitized
+200,-17,1582.0,4.92,digitized
+200,-18,1583.3,4.92,interpolated (hidden behind 300 GHz bar)
+200,-19,1585.44,4.92,digitized
+200,-20,1587.11,5.39,digitized
+200,-21,1588.33,5.31,interpolated (hidden behind 300 GHz bar)
+200,-22,1590.5,5.24,digitized
+200,-23,1592.26,2.91,digitized
+200,-24,1593.4,0.17,interpolated (hidden behind 300 GHz bar)
+200,-25,1595.7,-2.57,digitized
+200,-26,1597.37,-6.16,digitized
+300,18,1510.93,-3.06,digitized
+300,17,1513.25,-0.71,digitized
+300,16,1515.57,0.78,digitized
+300,15,1517.88,2.55,digitized
+300,14,1520.29,3.77,digitized
+300,13,1522.61,4.82,digitized
+300,12,1524.97,5.35,digitized
+300,11,1527.33,6.08,digitized
+300,10,1529.64,6.57,digitized
+300,9,1532.05,7.44,digitized
+300,8,1534.45,7.81,digitized
+300,7,1536.85,8.62,digitized
+300,6,1539.17,9.05,digitized
+300,5,1541.62,9.88,digitized
+300,4,1544.06,10.39,digitized
+300,3,1546.47,11.42,digitized
+300,2,1548.87,12.66,digitized
+300,1,1551.32,15.89,digitized
+300,0,1553.76,15.08,pump (exclude as data carrier)
+300,-1,1556.25,-10.33,digitized
+300,-2,1558.66,3.95,digitized
+300,-3,1561.15,6.43,digitized
+300,-4,1563.59,7.95,digitized
+300,-5,1566.08,7.91,digitized
+300,-6,1568.57,8.81,digitized
+300,-7,1571.1,8.4,digitized
+300,-8,1573.59,8.74,digitized
+300,-9,1576.08,8.33,digitized
+300,-10,1578.66,8.78,digitized
+300,-11,1581.19,8.74,digitized
+300,-12,1583.76,8.31,digitized
+300,-13,1586.25,8.85,digitized
+300,-14,1588.83,9.03,digitized
+300,-15,1591.36,6.02,digitized
+300,-16,1593.94,2.73,digitized
+300,-17,1596.55,-2.75,digitized
+300,-18,1599.13,-7.22,digitized

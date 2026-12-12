@@ -119,5 +119,6 @@ Verification during preparation covered data hashes, completion of all 64 ranks,
 | `implementation/` | Original C++ implementations, patches, build receipts, and dependency notes |
 | `scripts/` | Candidate-restricted runner, verification, and reconstruction entry points |
 | `docs/physics/` | Detailed physical parameters and required source artifacts |
+| `torus_steering/` | Separate torus study: electrical vs. OCS vs. optical power/rate steering (SST + link-budget power model, report PDF, link-budget calibration) |
 
 Shared original source code can contain historical selector branches, and original receipts can refer to historical comparisons; these are retained for implementation provenance. Active candidate entry points, workload inputs, and result directories contain only B0, S0, and M16, with no GA4 result dataset. Third-party source retains its original licenses; this preparation does not assign a new license to the original project.
