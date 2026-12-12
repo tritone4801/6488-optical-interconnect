@@ -1,12 +1,58 @@
-# ELEN E6488: B0, S0, and M16 Optical Interconnect Implementations and Complete-Update Results
+# ELEN E6488 optical interconnects for distributed training
+
+## Comb lasers and traffic-aware bandwidth allocation · 12 December 2026
+
+**The fastest static configuration kept five lanes on each X link and reassigned lanes within Y and Z.** It finished one complete update in **58.740409 ms** at both 960 and 944 Gb/s per node. Both runs used **57.9287 J** of modeled network energy. Reducing the X allocation to four lanes helped at 768 and 576 Gb/s, but slowed the full-rate update by 3.59%.
+
+[All 18 runs and optical comparisons](docs/COMB_GA1_RESULTS.md) · [Run data](data/analysis/comb_ga1/runs.csv) · [Phase data](data/analysis/comb_ga1/phases.csv) · [Earlier dynamic-template study](docs/RESULTS.md)
+
+Each row below describes one or two independent ASTRA-SIM runs on the same 64-node torus. Each run covers one W1/GA1 parameter update under the same BB placement with 32,768 tokens, including optimizer completion and network drain. All 18 use a 300 GHz comb with six pre-modulation splits, 18 direct lines and power steering. The power model sizes each node's pump to its most demanding branch. Energy covers the network only. Negative time changes mean faster completion.
+
+### Full-rate strategies
+
+Each node has 30 lanes at 32 Gb/s. Lane moves count reassigned local terminals across 64 nodes. The full traffic-aware Y/Z map moves 160 terminals within Y/Z. A partial map keeps 128 of those moves. Giving up one lane in each of the two X directions moves another 128 terminals to Y/Z across the network.
+
+| Lane allocation at 960 Gb/s per node | Ready (ms) | Tokens/s | Network J/update | Time vs. uniform | Run |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Uniform torus, five lanes per direction | 65.646771 | 499,156 | 64.7396 | 0.00% | A01 |
+| Redistribute Y/Z lanes by traffic, keep five lanes per X direction | 58.740409 | 557,844 | 57.9287 | -10.52% | B01 |
+| Keep 128 of the 160 Y/Z moves, keep five lanes per X direction | 62.384047 | 525,262 | 61.5220 | -4.97% | C01 |
+| Keep all 160 Y/Z moves and give one lane from each X direction to Y/Z | 60.850477 | 538,500 | 60.0096 | -7.31% | C02 |
+| Keep 128 Y/Z moves and give one lane from each X direction to Y/Z | 63.337333 | 517,357 | 62.4621 | -3.52% | C03 |
+| Start with uniform Y/Z and give one lane from each X direction to Y/Z | 64.269203 | 509,855 | 63.3811 | -2.10% | C04 |
+
+### Mixed rates on two static maps
+
+Both maps retain all 160 Y/Z moves. The five-lane map preserves X capacity. The four-lane map moves one lane per X direction to Y/Z. Each cell below gives the time for one complete update. Rate expressions give lane count × Gb/s per lane.
+
+| Rates per node (Gb/s) | Total Gb/s | Five X lanes (ms) | Four X lanes (ms) | Four vs. five | Runs |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 29×32 + 1×16 | 944 | 58.740409 | 60.850477 | +3.59% | D01 / E01 |
+| 24×32 + 6×24 | 912 | 60.944402 | 64.662249 | +6.10% | D02 / E02 |
+| 27×32 + 3×16 | 912 | 61.184701 | 65.655075 | +7.31% | D03 / E03 |
+| 28×32 + 2×8 | 912 | 61.698860 | 63.940662 | +3.63% | D04 / E04 |
+| 6×32 + 24×24 | 768 | 70.326363 | 69.460093 | -1.23% | D05 / E05 |
+| 6×32 + 24×16 | 576 | 93.894808 | 90.893637 | -3.20% | D06 / E06 |
+
+The 944 Gb/s runs slowed one unused Y/Z lane per node. Their event traces match the corresponding full-rate traces byte for byte. At 912 Gb/s, the fastest mix changed with the map. Both the lane rates and their locations varied.
+
+### How much did the light source save?
+
+At 960 Gb/s on the traffic-aware five-X-lane map, splitting six strong comb lines reduced modeled laser DC power from **30.138 to 15.142 W** (−49.76%). Whole-network power fell from **1,001.178 to 986.182 W** (−1.50%). Reordering lines alone saved no additional power at equal rates and losses. The [five optical controls and pump sweep](docs/COMB_GA1_RESULTS.md#optical-controls) reuse each run's timing when service is unchanged.
+
+---
+
+## Earlier three-candidate study · 9 December 2026
+
+The following tables use the earlier CW/DFB source and power accounting. They include a dynamic two-template design that was outside the 18 static comb runs. Compare energy values within each study.
 
 > **Upload status:** Result CSVs, parameter documentation, trace-validation records, and Python reproduction scripts have been committed. The original C++, ELF binaries, execution traces, and raw output data have been validated and packaged but are still awaiting upload because of Chrome file-access permissions. The complete reproduction commands below require those files.
 
-This repository retains only **B0, S0, and M16** as candidates. The sole performance baseline is **GA1/W1 B0**, and the common workload is one complete parameter update with **32,768 tokens**. S0 was named `A1` in the original archive; the original receipts retain that name, while all comparison tables use S0. M16 is a **two-template** strategy with the sequence `G_C -> M16 -> G_C`; the 16 in its name is not a template count.
+The earlier study retained only **B0, S0, and M16** as candidates. Its performance baseline is **GA1/W1 B0**, and the common workload is one complete parameter update with **32,768 tokens**. S0 was named `A1` in the original archive; the original receipts retain that name, while all comparison tables use S0. M16 is a **two-template** strategy with the sequence `G_C -> M16 -> G_C`; the 16 in its name is not a template count.
 
 Prepared on 2026-12-09 (America/New_York). This snapshot organizes and verifies existing native simulation results. No complete training simulation was rerun during this preparation, and the results are not measurements of physical hardware.
 
-## Main results
+### CW/DFB results
 
 | Candidate | Application update T_update / ms | Complete readiness T_ready / ms | Throughput / tokens/s | Time reduction vs. B0 | Throughput gain vs. B0 | Network energy / J | Templates used / transitions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -22,7 +68,7 @@ Evidence: [summary.csv](data/analysis/summary.csv), [per-candidate raw results](
 - B0 uses `legacy_partial` arbitration, whereas S0/M16 use `full_bundle`. Improvements relative to B0 therefore combine wiring and arbitration changes. **M16 versus S0** is the primary comparison for the incremental dynamic-template strategy.
 - All three are conditional simulations with `hardware_validated=false`. The main M16 result assumes zero additional selector insertion loss and zero continuous selector/controller power; the hardware-level benefit remains unresolved.
 
-## Performance by phase
+### Performance by phase
 
 Each entry is the duration between that candidate's own semantic event boundaries; the candidates are not sliced at common absolute timestamps. A positive saving means M16 is faster; a negative value indicates a regression. Each duration column sums exactly to complete readiness. B0 and S0 use their respective fixed templates throughout.
 
@@ -42,7 +88,7 @@ Each entry is the duration between that candidate's own semantic event boundarie
 
 Source: [phases.csv](data/analysis/phases.csv). See [result interpretation](docs/RESULTS.md) for exact boundaries, local regressions, and optimization strategies. Phase labels describe event windows; they do not imply that only one communication class is active in a window.
 
-## Optimization strategies
+### Optimization strategies
 
 | Candidate | Strategy | Result and role |
 | --- | --- | --- |
@@ -52,7 +98,7 @@ Source: [phases.csv](data/analysis/phases.csv). See [result interpretation](docs
 
 Relative to S0, M16 saves **1.694074 ms** across phases 1/3/5/6/8/9 and costs another **1.358357 ms** across phases 2/4/7/10, leaving a net saving of **0.335717 ms**. Phase 7 alone costs **0.905439 ms**, the largest current loss. Phase durations also depend on the backlog entering the phase; these differences alone cannot establish the isolated causal contribution of one physical edge.
 
-## Baseline and shared simulation settings
+### Baseline and shared simulation settings
 
 | Item | Effective setting |
 | --- | --- |
@@ -66,7 +112,7 @@ Relative to S0, M16 saves **1.694074 ms** across phases 1/3/5/6/8/9 and costs an
 | Total application communication | 49,536 native messages; 89,660,719,104 B; byte-scaling divisor=1 |
 | Consistency | The same frozen GA1 ET manifest across all candidates; original case-specific executables and configurations retained |
 
-## Network and optical parameters
+### Network and optical parameters
 
 | Item | Effective setting |
 | --- | --- |
@@ -86,7 +132,7 @@ Relative to S0, M16 saves **1.694074 ms** across phases 1/3/5/6/8/9 and costs an
 
 See [baseline and physical parameters](docs/physics/PHYSICAL_PARAMETERS.md) and the [machine-readable parameters](docs/physics/parameters_B0_S0_M16.json) for full configurations, lane allocations by edge role, power breakdowns, effective controller settings, and original sources. The inherited profile's fixed 5 us coordination field does not create a separate wait in the current `merged_two` controller and must not be added to the effective transition model.
 
-## Reproduction and verification
+### Reproduction and verification
 
 ```bash
 # Verify SHA-256 hashes of raw data, sources, original ELF binaries, and frozen ET inputs.
@@ -106,7 +152,7 @@ The original ELF binaries require Linux x86-64 and compatible runtime libraries.
 
 Verification during preparation covered data hashes, completion of all 64 ranks, message and byte conservation, credit/lease drain, the energy endpoint, phase sums, and input preparation for all three candidates. **No new complete simulation rerun is claimed.**
 
-## Directory layout
+### Directory layout
 
 | Path | Contents |
 | --- | --- |
@@ -120,4 +166,4 @@ Verification during preparation covered data hashes, completion of all 64 ranks,
 | `scripts/` | Candidate-restricted runner, verification, and reconstruction entry points |
 | `docs/physics/` | Detailed physical parameters and required source artifacts |
 
-Shared original source code can contain historical selector branches, and original receipts can refer to historical comparisons; these are retained for implementation provenance. Active candidate entry points, workload inputs, and result directories contain only B0, S0, and M16, with no GA4 result dataset. Third-party source retains its original licenses; this preparation does not assign a new license to the original project.
+Shared original source code can contain historical selector branches, and original receipts can refer to historical comparisons; these are retained for implementation provenance. The original reproduction scripts cover B0, S0, and M16. The comb study has its own result tables under `data/analysis/comb_ga1/`. Third-party source retains its original licenses; this preparation does not assign a new license to the original project.
