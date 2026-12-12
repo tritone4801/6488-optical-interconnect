@@ -525,7 +525,7 @@ for r in csv.DictReader(open(os.path.join(RES, "sst_express_sweep.csv"))):
 EX_W = [("halo_cubic", "Halo cubic", COL["sym"]), ("halo_elongX", "Halo elong. X", COL["asym"]), ("fft3d", "FFT3D", COL["P1"]), ("alltoall", "All-to-all", COL["st"])]
 figs["ex_speed"] = line_chart([(lab, col, [(f * 100, 100 * (EX[w][f] / EX[w][0.0] - 1)) for f in sorted(EX[w]) if f >= 0.1 or f == 0], "line")
                                for w, lab, col in EX_W], "Share of each dimension's bandwidth on the express link (%)",
-                              "Run time vs. plain torus (%)", h=300, xr=(0, 60), yr=(-10, 170), hlines=[(0, "plain torus", "#555")])
+                              "Extra run time vs. no bypass (%), higher = slower", h=300, xr=(0, 60), yr=(-10, 170), hlines=[(0, "no bypass", "#555")])
 def ex_best(w):
     f = min(EX[w], key=EX[w].get); return f, 100 * (EX[w][f] / EX[w][0.0] - 1)
 A2A_F, A2A_GAIN = ex_best("alltoall")
@@ -536,7 +536,7 @@ for r in csv.DictReader(open(os.path.join(RES, "sst_express_sweep_8.csv"))):
         EX8.setdefault(r["workload"], {})[float(r["frac"])] = float(r["sim_time_us"])
 figs["ex_speed8"] = line_chart([(lab, col, [(f * 100, 100 * (EX8[w][f] / EX8[w][0.0] - 1)) for f in sorted(EX8[w]) if f >= 0.1 or f == 0], "line")
                                 for w, lab, col in EX_W], "Share of each dimension's bandwidth on the express link (%)",
-                               "Run time vs. plain torus (%)", h=300, xr=(0, 60), yr=(-10, 170), hlines=[(0, "plain torus", "#555")])
+                               "Extra run time vs. no bypass (%), higher = slower", h=300, xr=(0, 60), yr=(-10, 170), hlines=[(0, "no bypass", "#555")])
 def ex8_best(w):
     f = min((x for x in EX8[w] if x > 0), key=EX8[w].get); return f, 100 * (EX8[w][f] / EX8[w][0.0] - 1)
 FFT8_F, FFT8_G = ex8_best("fft3d")
@@ -856,7 +856,7 @@ The table below shows how node power depends on the port count and on the optica
 {table(["Loss per node passed", "Laser, no steering", "Laser, steering", "Saving"], bpe_rows, "small")}
 <p>So for the all-to-all case the bypass torus is {-A2A_GAIN:.1f}% faster and, with steering, keeps the laser at the plain-torus level; without steering it would pay the extra laser shown above.</p>
 <p><b>Larger torus: 8 nodes per ring (8&times;8&times;8, 512 nodes).</b> With 8 nodes per ring the farthest node is 4 hops away, so the express link (to the opposite node, passing 3 nodes) can save up to 3 hops. Traffic to nodes 3&ndash;4 hops away takes the express link; nearer traffic stays on the ring. Same bandwidth budget, same sweep:</p>
-<figure>{figs["ex_speed8"]}<figcaption><b>Figure 16.</b> Same as Figure 15 for the 8&times;8&times;8 torus. FFT now gains a little: {-FFT8_G:.1f}% at {FFT8_F * 100:.0f}% express. All-to-all is now at best {A2A8_G:.0f}% slower, and halos again only get slower.</figcaption></figure>
+<figure>{figs["ex_speed8"]}<figcaption><b>Figure 16.</b> Same as Figure 15 for the 8&times;8&times;8 torus. How to read it: the x-axis is how much of each dimension's bandwidth is moved onto the express link (0% = no bypass); the y-axis is how much longer the job takes than with no bypass (dashed line at 0). Points above the line are slower, points below are faster. FFT now gains a little: {-FFT8_G:.1f}% at {FFT8_F * 100:.0f}% express. All-to-all is now at best {A2A8_G:.0f}% slower, and halos again only get slower.</figcaption></figure>
 <div class="box"><b>Result: a bigger torus does not change the picture much.</b> Express links save hops, but they do not add bandwidth: every Gb/s on an express link is taken from the ring links. That only pays off when a large share of the traffic goes far at the same time. In our workloads it rarely does: halos talk to neighbours, and the FFT and all-to-all send to one distance at a time, so the ring links (now thinner) become the bottleneck. The best case is a {max(-FFT8_G, -A2A_GAIN):.0f}% speed-up. <b>So bypass should be justified by power or latency, not by bandwidth:</b> it skips routers (less router energy and delay per message, not modelled here), and with steering its extra optical loss costs no extra laser.</div>
 <p><b>Power of the 8&times;8&times;8 express network</b> ({fm8 * 100:.0f}% of lines on express links; each express lightpath passes 3 nodes, so its extra loss is 3&times; the loss per node):</p>
 {table(["Loss per node passed", "Laser, no steering", "Laser, steering", "Saving", "Steered pump vs. measured point"], bpe8_rows, "small")}
