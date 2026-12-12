@@ -4,6 +4,100 @@
 
 **Keep five lanes per X direction when the pump supports full rate.** Moving 160 terminals within Y and Z shortened the update from 65.646771 to 58.740409 ms relative to uniform wiring at the same modeled power. The 944 Gb/s version tied that result. Giving one X lane per direction to Y/Z helped at 768 and 576 Gb/s. At full rate it cost 2.110068 ms.
 
+[Original networks vs. comb + PS](#comparison-with-the-original-networks) · [Fixed pump results](#performance-at-fixed-pump-power) · [All 18 runs](#all-18-complete-updates) · [Optical controls](#optical-controls)
+
+## Comparison with the original networks
+
+The uniform torus (B0) assigns five lanes to every direction. The traffic-aware network (S0) keeps five lanes per X direction and moves capacity within Y and Z to links serving context parallelism and gradient synchronization. Both carry the same 32,768-token update on 64 nodes with 30 lanes at 32 Gb/s per node. Each timing includes optimizer completion and network drain.
+
+| Network allocation | Source | Ready (ms) | Tokens/s | Network W | J/update | mJ/token |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Uniform torus, five lanes per direction (B0) | CW/DFB | 65.646771 | 499,156 | 1,026.826 | 67.4078 | 2.0571 |
+| Uniform torus, five lanes per direction (B0) | Comb + PS | 65.646771 | 499,156 | 986.182 | 64.7396 | 1.9757 |
+| Traffic-aware Y/Z, five lanes per X direction (S0) | CW/DFB | 58.740409 | 557,844 | 1,026.826 | 60.3162 | 1.8407 |
+| Traffic-aware Y/Z, five lanes per X direction (S0) | Comb + PS | 58.740409 | 557,844 | 986.182 | 57.9287 | 1.7678 |
+
+The [original phase data](../data/analysis/phases.csv) and [comb phase data](../data/analysis/comb_ga1/phases.csv) match to the nanosecond for all ten intervals on each map. The [phase table below](#full-rate-timing-by-phase) therefore applies to both source models in the uniform and Y/Z-only columns. Keeping bandwidth and service unchanged preserved throughput.
+
+### Gains by reference case
+
+Each percentage is 100 × (candidate / reference − 1). Negative values mean smaller quantities. Energy saved is reference minus candidate. The [paired CSV](../data/analysis/comb_ga1/comparisons.csv) provides higher-precision values for the displayed percentages with the source identifiers and comparison method.
+
+| Change at 960 Gb/s per node | Time | Tokens/s | Power | J/update | J saved | Tokens/J | EDP |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Uniform (B0), CW/DFB → comb + PS | 0.00% | 0.00% | −3.96% | −3.96% | 2.6682 | +4.12% | −3.96% |
+| Traffic-aware Y/Z (S0), CW/DFB → comb + PS | 0.00% | 0.00% | −3.96% | −3.96% | 2.3875 | +4.12% | −3.96% |
+| Uniform CW/DFB → traffic-aware comb + PS | −10.52% | +11.76% | −3.96% | −14.06% | 9.4791 | +16.36% | −23.10% |
+
+| Full-rate case | Laser DC (W) | Tokens/J | EDP (J·s) |
+| --- | ---: | ---: | ---: |
+| Uniform (B0) with CW/DFB | 46.7044 | 486.12 | 4.425105 |
+| Uniform (B0) with Comb + PS | 15.1417 | 506.15 | 4.249949 |
+| Traffic-aware Y/Z (S0) with CW/DFB | 46.7044 | 543.27 | 3.542997 |
+| Traffic-aware Y/Z (S0) with Comb + PS | 15.1417 | 565.66 | 3.402757 |
+
+Each row uses network DC input, excluding GPUs and HBM. Tokens/J equals 32,768 divided by J/update. The energy-delay product (EDP) multiplies J/update by complete readiness in seconds. Calculations use the underlying values before display rounding.
+
+### How the combined design saves 9.4791 J per update
+
+| Change in this order | Before (J) | After (J) | J saved | Share of savings |
+| --- | ---: | ---: | ---: | ---: |
+| Uniform → traffic-aware Y/Z, retain CW/DFB | 67.4078 | 60.3162 | 7.0916 | 74.81% |
+| CW/DFB → comb + PS, retain traffic-aware Y/Z | 60.3162 | 57.9287 | 2.3875 | 25.19% |
+| **Combined** | 67.4078 | 57.9287 | 9.4791 | 100.00% |
+
+This breakdown applies the network change first. The uniform and traffic-aware runs also differ in arbitration and auxiliary service. The second step changes several optical assumptions together. The shares describe this order of changes and depend on the chosen reference.
+
+### Network power by component
+
+| Network load, 64 nodes | CW/DFB W | Comb + PS W | W saved | Reduction | Share of W saved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Router and endpoint | 640.0000 | 640.0000 | 0.0000 | 0.00% | 0.00% |
+| Fixed optical interface electronics | 63.1603 | 63.1603 | 0.0000 | 0.00% | 0.00% |
+| Variable optical interface electronics in READY | 252.6413 | 252.6413 | 0.0000 | 0.00% | 0.00% |
+| Modulator and receiver filter heating | 11.5200 | 3.2064 | 8.3136 | 72.17% | 20.45% |
+| Laser DC input | 46.7044 | 15.1417 | 31.5627 | 67.58% | 77.66% |
+| Source drivers and monitoring | 12.8000 | 12.0320 | 0.7680 | 6.00% | 1.89% |
+| **Total** | 1,026.8260 | 986.1817 | 40.6443 | 3.96% | 100.00% |
+
+The [original power parameters](physics/parameters_B0_S0_M16.json) and the comb runs' energy records give the component values. Each comb component equals its integrated energy divided by time to readiness. As a check, the router, electronics, heating and source overhead sum to 971.040 W in the new model. Adding laser DC reproduces the [recorded network totals](../data/analysis/comb_ga1/runs.csv). Heating and source overhead explain 9.0816 W, or 22.34% of the reduction.
+
+| Physical assumption | Original CW/DFB | Comb with power steering |
+| --- | --- | --- |
+| Source and distribution per node | Five lasers, each feeding six branches | Split six strong lines in two before modulation and use 18 direct lines |
+| Spacing | 200 GHz | 300 GHz |
+| Wall-plug efficiency | 13% | 35% for the pump, followed by 63.6% comb conversion |
+| Receiver assumption at 32 Gb/s | −8 dBm | −19.36 dBm |
+| Path loss before distribution | 10 dB | 16.44 dB |
+| Excess distribution loss | 1 dB | 0.5 dB on split paths |
+| Receiver margin | 2 dB | 2 dB |
+
+The [original link budget](physics/PHYSICAL_PARAMETERS.md) and [comb assumptions](#measurement-and-model-boundaries) differ. The **67.58%** laser DC reduction describes those two complete designs. The following controls distinguish the effect of splitting.
+
+### Separating power steering from model changes
+
+| What changes | Network W | Uniform J/update | Y/Z J/update | Reduction within row |
+| --- | ---: | ---: | ---: | ---: |
+| Complete CW/DFB model → complete comb + PS model | 1,026.826 → 986.182 | 67.4078 → 64.7396 | 60.3162 → 57.9287 | 3.96% |
+| Replace laser DC alone, retain all original non-laser loads | 1,026.826 → 995.263 | 67.4078 → 65.3358 | 60.3162 → 58.4622 | 3.07% |
+| Same comb, 30 direct lines → split six strongest lines | 1,001.178 → 986.182 | 65.7241 → 64.7396 | 58.8096 → 57.9287 | 1.50% |
+| Same six splits, fixed → power and traffic ranking | 986.182 → 986.182 | 64.7396 → 64.7396 | 57.9287 → 57.9287 | 0.00% |
+
+The first row compares archived runs. The second is a sensitivity calculation using the original network power minus the old laser DC plus the new laser DC. It retains the different receiver and efficiency assumptions. The last two rows use [matched optical controls](#optical-controls) at the minimum feasible pump for each configuration. Splitting saves **0.9844 J** for the uniform torus and **0.8809 J** for the traffic-aware network. At equal rates and path losses, further ranking leaves the limiting branch requirement unchanged.
+
+### Performance at fixed pump power
+
+For each fixed pump and optical configuration, the table selects the shortest feasible update among the tested **S0** rate mixes. Both X directions keep five lanes. The [pump sweep](../data/analysis/comb_ga1/energy_grid.csv) reuses each rate mix's simulated time only when all branches meet the 2 dB margin.
+
+| Fixed pump per node | Comb configuration | Gb/s per node | Ready (ms) | Network W | J/update | Time vs. direct |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 90 mW | 30 direct lines | 576 | 93.894808 | 987.497 | 92.7209 | Reference |
+| 90 mW | Six strong lines split | 960 | 58.740409 | 987.497 | 58.0060 | −37.44% |
+| 170 mW | 30 direct lines | 960 | 58.740409 | 1,002.126 | 58.8653 | Reference |
+| 170 mW | Six strong lines split | 960 | 58.740409 | 1,002.126 | 58.8653 | 0.00% |
+
+At **90 mW per node**, direct lines support only the tested 576 Gb/s mix of six 32 Gb/s and twenty-four 16 Gb/s lanes on this map. Splitting enables 960 Gb/s. The **37.44%** time and energy savings compare feasible rate choices within the comb model. At **170 mW**, both configurations support full rate and consume the same power because the pump is fixed. Whenever 960 Gb/s is feasible here, the 944 Gb/s mix ties its time.
+
 ## All 18 complete updates
 
 Each row is one independent, deterministic ASTRA-SIM update. All rows use a 300 GHz comb, six lines split before modulation, 18 direct lines and a static power-aware wavelength assignment. Network power and energy are conditional model outputs. Times include the optimizer and network drain. Throughput counts 32,768 tokens per update.
@@ -129,6 +223,7 @@ The three corresponding minimum common pump levels are 41.41, 62.11 and 82.81 mW
 
 | File | Coverage |
 | --- | --- |
+| [comparisons.csv](../data/analysis/comb_ga1/comparisons.csv) | 13 pairs with explicit strategies, source identifiers, signed changes and savings from the [original results](../data/analysis/summary.csv) and comb runs |
 | [runs.csv](../data/analysis/comb_ga1/runs.csv) | 18 strategy descriptions, rate mixes, throughput, power, energy, timing, X-port capacities and service diagnostics |
 | [phases.csv](../data/analysis/comb_ga1/phases.csv) | 180 semantic intervals with timestamps, durations and differences in microseconds |
 | [optics.csv](../data/analysis/comb_ga1/optics.csv) | 90 combinations at each node's minimum pump, including the five optical strategies in words |
