@@ -691,8 +691,8 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 
 <div class="bangs">
 <div class="bang"><h4>Main results</h4><ul>
-<li><b>Bypass torus, Fig. 14:</b> when some paths pass through other nodes, steering gives the lossy paths to the strong comb lines and saves {bp_lo:.0f}&ndash;{bp_max:.0f}% of the laser (all-to-all, {min(BP_LP):g}&ndash;{BP_OK:g} dB per bypassed node). The steered laser stays flat; without steering it climbs.</li>
-<li><b>Larger torus, Fig. 16 + table:</b> with 8 nodes per ring each express path passes 3 nodes, so steering saves more ({float(bpe8[(fm8, 1.0)]["laser_saving_pct"]):.0f}% at 1 dB, {float(bpe8[(fm8, 2.0)]["laser_saving_pct"]):.0f}% at 2 dB). Bypass itself barely changes speed (best {-FFT8_G:.0f}%).</li>
+<li><b>Bypass torus, Fig. 14:</b> bypass paths add loss, so without steering the laser climbs. Steering gives the lossy paths to the strong comb lines and saves {bp_lo:.0f}&ndash;{bp_max:.0f}% of the laser compared with the same bypass network without steering (all-to-all, {min(BP_LP):g}&ndash;{BP_OK:g} dB per bypassed node), keeping it at the plain-torus level. Steering makes bypass free in laser power; it does not make bypass save power or time.</li>
+<li><b>Larger torus, Fig. 16 + table:</b> with 8 nodes per ring each express path passes 3 nodes, so steering saves more ({float(bpe8[(fm8, 1.0)]["laser_saving_pct"]):.0f}% at 1 dB, {float(bpe8[(fm8, 2.0)]["laser_saving_pct"]):.0f}% at 2 dB). Bypass itself does not make jobs faster here: with the node's bandwidth fixed, moving bandwidth to express links slows neighbour traffic (best case {-FFT8_G:.0f}% faster for FFT, others slower).</li>
 <li><b>Plain torus, Fig. 5:</b> paths differ little, so steering saves {st_sav[0]:.0f}% at the measured OCS spread, rising to {st_sav[3]:.0f}% at 1.5 dB.</li>
 <li><b>Same speed, less laser, Fig. 11:</b> matching a fixed optical torus's speed, steering needs up to 75% less laser on uneven traffic.</li>
 <li><b>Fast retuning, Fig. 12:</b> retuning rings every traffic phase is {ph_gain("net", "halo_elongX+halo_elongZ", "P2"):.1f}% faster than any fixed setting; an OCS (10&ndash;20 ms) cannot do this.</li>
