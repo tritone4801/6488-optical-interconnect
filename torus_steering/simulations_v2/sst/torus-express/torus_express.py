@@ -62,7 +62,7 @@ class topoTorusExpress(topoTorus):
                 rtr.addLink(link("link_%s_%s_0" % (loc, self._formatShape(nb))), "port%d" % (2 * dim), self.link_latency)
                 nb = me[:]; nb[dim] = (me[dim] - 1) % k[dim]
                 rtr.addLink(link("link_%s_%s_0" % (self._formatShape(nb), loc)), "port%d" % (2 * dim + 1), self.link_latency)
-                far = me[:]; far[dim] = (me[dim] + 2) % k[dim]
+                far = me[:]; far[dim] = (me[dim] + k[dim] // 2) % k[dim]
                 a, b = sorted([loc, self._formatShape(far)])
                 rtr.addLink(link("express_%d_%s_%s" % (dim, a, b)), "port%d" % (7 + dim), self.link_latency)
             (ep, port_name) = endpoint.build(i, {})

@@ -10,6 +10,7 @@
 // as in torus_bw, and only VC 0 is used for routing).
 #include <sst/core/params.h>
 #include <sst/core/subcomponent.h>
+#include <algorithm>
 #include <string>
 #include <vector>
 #include <sstream>
@@ -38,7 +39,7 @@ public:
         std::stringstream ss(shape); std::string tok;
         while ( std::getline(ss, tok, 'x') ) k_.push_back(std::stoi(tok));
         if ( k_.size() != 3 ) output.fatal(CALL_INFO, -1, "torus_express: shape must be 3D\n");
-        for ( int kk : k_ ) if ( kk != 4 ) output.fatal(CALL_INFO, -1, "torus_express: every dimension must be 4\n");
+        for ( int kk : k_ ) if ( kk < 4 || kk % 2 ) output.fatal(CALL_INFO, -1, "torus_express: every dimension must be even and >= 4\n");
         if ( params.find<std::string>("torus.width", params.find<std::string>("width", "1x1x1")) != "1x1x1" )
             output.fatal(CALL_INFO, -1, "torus_express: width must be 1x1x1\n");
         if ( params.find<int>("torus.local_ports", params.find<int>("local_ports", 1)) != 1 || num_ports_ != 10 )
@@ -48,17 +49,40 @@ public:
 
     void coords(int id, int* c) const { c[0] = id % k_[0]; c[1] = (id / k_[0]) % k_[1]; c[2] = id / (k_[0] * k_[1]); }
 
+    // In each dimension (ring of k): the express link joins a router to the opposite one (k/2 away).
+    //   distance <= k/4 (shortest): neighbour hops only, dateline VCs as in torus_bw
+    //   distance >  k/4: express link first, then the remaining neighbour hops back toward the destination
+    // (k=4: distance 1 -> neighbour, distance 2 -> express; k=8: 1,2 -> neighbours, 3 -> express+1, 4 -> express)
     void route_packet(int UNUSED(port), int UNUSED(vc), internal_router_event* ev) override
     {
-        int d[3];
-        coords(ev->getDest(), d);
+        int d[3], s[3];
+        coords(ev->getDest(), d); coords(ev->getSrc(), s);
         int vn = ev->getVN();
         for ( int dim = 0; dim < 3; ++dim ) {
             if ( my_[dim] == d[dim] ) continue;
-            int fwd = (d[dim] - my_[dim] + 4) % 4;          // 1, 2 or 3 hops going +
-            int p = fwd == 1 ? 2 * dim : (fwd == 3 ? 2 * dim + 1 : 7 + dim);
-            ev->setNextPort(p);
-            ev->setVC(vn * 2);
+            int k = k_[dim];
+            int s0 = s[dim];
+            int f0 = (d[dim] - s0 + k) % k;
+            bool far = 4 * std::min(f0, k - f0) > k;          // decided once, from the coordinate where the packet entered this dim
+            if ( far && my_[dim] == s0 ) {                    // first hop of a far path: express link
+                ev->setNextPort(7 + dim);
+                ev->setVC(vn * 2);
+                return;
+            }
+            int fwd = (d[dim] - my_[dim] + k) % k;
+            bool plus;
+            if ( 2 * fwd < k ) plus = true;
+            else if ( 2 * fwd > k ) plus = false;
+            else plus = ((ev->getSrc() + dim) % 2) == 0;
+            int vc;
+            if ( far ) vc = 1;                                // neighbour hops after the express link
+            else {                                            // pure neighbour path: dateline on the wrap link
+                bool crossed = plus ? (my_[dim] < s0) : (my_[dim] > s0);
+                bool wrap_now = plus ? (my_[dim] == k - 1) : (my_[dim] == 0);
+                vc = (crossed || wrap_now) ? 1 : 0;
+            }
+            ev->setNextPort(2 * dim + (plus ? 0 : 1));
+            ev->setVC(vn * 2 + vc);
             return;
         }
         ev->setNextPort(6);

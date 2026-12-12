@@ -83,16 +83,17 @@ def run():
           {tr: {h: split_lines(w).count(h) for h in w} for tr, w in TRAFFIC.items()})
 
 
-def run_express():
-    """The network simulated in SST: torus + one express link per dimension (passes 1 node).
-    A fraction f of each dimension's bandwidth (and so of the 32 lines) uses the express link."""
+def run_express(passes=1, fname="bp_express.csv"):
+    """The network simulated in SST: torus + one express link per dimension to the opposite node
+    (passes 1 node in a ring of 4, 3 nodes in a ring of 8). A fraction f of each dimension's bandwidth
+    (and so of the 32 lines) uses the express link."""
     p, p0, lfix, _ = rs.comb_case(rs.MAIN)
     need = rs.S(32) + lfix + rs.M
     rng = random.Random(12)
     rows = []
     for f in (0.1, 0.2, 0.3, 0.4, 0.5, 0.6):
         n_ex = round(f * len(p))
-        hops = [1] * (len(p) - n_ex) + [2] * n_ex
+        hops = [1] * (len(p) - n_ex) + [1 + passes] * n_ex
         for lp in L_PASS:
             g_ns, g_st = [], []
             for _ in range(N_MC):
@@ -105,12 +106,13 @@ def run_express():
             lw_ns = st.mean(rs.laser_w(p0, g) for g in g_ns)
             lw_st = st.mean(rs.laser_w(p0, g) for g in g_st)
             rows.append(dict(express_frac=f, express_lines=n_ex, L_pass_dB=lp, laser_nosteer_W=round(lw_ns, 3),
-                             laser_steer_W=round(lw_st, 3), laser_saving_pct=round(100 * (1 - lw_st / lw_ns), 1)))
-    with open(os.path.join(rs.RES, "bp_express.csv"), "w", newline="") as fh:
+                             laser_steer_W=round(lw_st, 3), laser_saving_pct=round(100 * (1 - lw_st / lw_ns), 1),
+                             pump_vs_measured_dB_nosteer=round(st.mean(g_ns), 2), pump_vs_measured_dB_steer=round(st.mean(g_st), 2)))
+    with open(os.path.join(rs.RES, fname), "w", newline="") as fh:
         wr = csv.DictWriter(fh, fieldnames=list(rows[0]))
         wr.writeheader()
         wr.writerows(rows)
-    print("written results/bp_express.csv")
+    print("written results/" + fname)
 
 
 # Ring tuning power for steering (not in node power elsewhere). Thermal tuning efficiency of silicon
@@ -140,4 +142,5 @@ def tuning_power():
 if __name__ == "__main__":
     run()
     run_express()
+    run_express(passes=3, fname="bp_express_8.csv")
     tuning_power()
