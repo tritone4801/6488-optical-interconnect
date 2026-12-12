@@ -670,6 +670,11 @@ table.small {{ font-size: 8.3pt; }} table.small td, table.small th {{ padding: 2
 .eq {{ font-family: "Courier New", monospace; background:#f4f6f9; padding: 6px 10px; border-radius:6px; margin:6px 0; font-size:9.6pt; white-space: pre; }}
 .box {{ background:#f4f6f9; border-radius:8px; padding:8px 12px; margin:8px 0; break-inside: avoid; }}
 .pb {{ break-before: page; }}
+.bangs {{ display:flex; gap:10px; margin: 4px 0 10px; }}
+.bang {{ flex:1; background:#fdf0f4; border:1.5px solid #d6336c; border-radius:8px; padding:7px 11px; font-size:9pt; break-inside: avoid; }}
+.bang.b2 {{ background:#eef4fb; border-color:#1757ac; }}
+.bang h4 {{ margin: 0 0 4px; font-size: 10.5pt; }}
+.bang ul {{ margin: 2px 0 0; padding-left: 15px; }} .bang li {{ margin: 1.5px 0; }}
 ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 .swatch {{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; }}
 </style></head><body>
@@ -682,6 +687,23 @@ ul {{ margin: 4px 0 8px; padding-left: 20px; }} li {{ margin: 2px 0; }}
 <div class="tile"><div class="n">&minus;{st_sav[0]:.0f}%</div><div class="l">laser saved by power steering in the plain torus, where all paths lose about the same (0.14 dB spread)</div></div>
 <div class="tile"><div class="n">+{ab["P2"]["speed"]:.1f}%</div><div class="l">speed from moving lines between directions with rings, no OCS (uneven halo)</div></div>
 <div class="tile"><div class="n">&mu;s vs. ms</div><div class="l">rings retune in 1&ndash;100 &mu;s; an OCS takes 10&ndash;20 ms</div></div>
+</div>
+
+<div class="bangs">
+<div class="bang"><h4>Main results</h4><ul>
+<li><b>Bypass torus, Fig. 14:</b> when some paths pass through other nodes, steering gives the lossy paths to the strong comb lines and saves {bp_lo:.0f}&ndash;{bp_max:.0f}% of the laser (all-to-all, {min(BP_LP):g}&ndash;{BP_OK:g} dB per bypassed node). The steered laser stays flat; without steering it climbs.</li>
+<li><b>Larger torus, Fig. 16 + table:</b> with 8 nodes per ring each express path passes 3 nodes, so steering saves more ({float(bpe8[(fm8, 1.0)]["laser_saving_pct"]):.0f}% at 1 dB, {float(bpe8[(fm8, 2.0)]["laser_saving_pct"]):.0f}% at 2 dB). Bypass itself barely changes speed (best {-FFT8_G:.0f}%).</li>
+<li><b>Plain torus, Fig. 5:</b> paths differ little, so steering saves {st_sav[0]:.0f}% at the measured OCS spread, rising to {st_sav[3]:.0f}% at 1.5 dB.</li>
+<li><b>Same speed, less laser, Fig. 11:</b> matching a fixed optical torus's speed, steering needs up to 75% less laser on uneven traffic.</li>
+<li><b>Fast retuning, Fig. 12:</b> retuning rings every traffic phase is {ph_gain("net", "halo_elongX+halo_elongZ", "P2"):.1f}% faster than any fixed setting; an OCS (10&ndash;20 ms) cannot do this.</li>
+</ul></div>
+<div class="bang b2"><h4>What was tested</h4><ul>
+<li><b>Designs:</b> E electrical; O-A/O-B with an OCS, no steering; <b>P1</b> OCS + steering; <b>P2</b> steering with tunable rings, no OCS; O0/O0-R fixed optical torus (no steering).</li>
+<li><b>Networks:</b> 4&times;4&times;4 torus (64 nodes); the same with express <i>bypass</i> links to the opposite node of each ring; 8&times;8&times;8 bypass torus (512 nodes).</li>
+<li><b>Traffic:</b> halo exchange (even and uneven), 3D FFT, all-to-all; jobs that switch between two patterns.</li>
+<li><b>Method:</b> SST simulates run time for each bandwidth split; a calibrated link budget finds the smallest pump that lets every comb line reach its receiver, with and without steering.</li>
+<li><b>Sweeps:</b> path-loss spread, loss per bypassed node (0.25&ndash;5 dB, sourced), NIC speed, retune time, OCS ports and link electronics.</li>
+</ul></div>
 </div>
 
 <h2>Summary</h2>
